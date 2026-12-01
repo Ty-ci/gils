@@ -1,17 +1,23 @@
 import type { Metadata } from 'next'
-import { Fraunces } from 'next/font/google'
+import localFont from 'next/font/local'
 import type { ReactNode } from 'react'
 
 import { FamilyGate, RodinaHeader } from '@/app/rodina/_components/RodinaHeader'
 import { FamilyProvider } from '@/app/rodina/_lib/FamilyContext'
 
 // The chronicle's display face; body text stays the site's sans.
-const fraunces = Fraunces({
-  subsets: ['latin', 'latin-ext'],
+// Self-hosted rather than `next/font/google`: Google sometimes serves Fraunces
+// files with extension-less URLs, which crashes the next/font build loader.
+// Built from google/fonts' variable Fraunces (OFL): wght 400–600 kept, opsz/
+// SOFT/WONK pinned to defaults like Google does, subset to latin + latin-ext.
+const fraunces = localFont({
+  src: [
+    { path: './_fonts/Fraunces-Roman.woff2', weight: '400 600', style: 'normal' },
+    { path: './_fonts/Fraunces-Italic.woff2', weight: '400 600', style: 'italic' },
+  ],
   display: 'swap',
   variable: '--font-fraunces',
-  weight: ['400', '600'],
-  style: ['normal', 'italic'],
+  fallback: ['Georgia', 'serif'],
 })
 
 export const metadata: Metadata = {
