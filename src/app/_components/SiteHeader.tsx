@@ -5,51 +5,47 @@ import { usePathname } from 'next/navigation'
 
 import AccessMenu from '@/app/_components/AccessMenu'
 import Container from '@/app/_components/Container'
-import Lily from '@/app/_components/Lily'
 import { navRoutes } from '@/lib/navigation'
 import { site } from '@/lib/site'
 
-// White bar, at least `h-16`; the root layout makes it sticky together with the
-// placeholder banner above it. The active link gets a yellow underline
-// (DESIGN_SPECS.md §6.1).
+/** Sections with a header of their own: the site's header stays out of their way. */
+export const hasOwnChrome = (pathname: string) =>
+  pathname === '/rodina' || pathname.startsWith('/rodina/')
+
+// A deliberately plain bar: the site's name, its pages and who's signed in.
+// The active page is the one in bold.
 const SiteHeader = () => {
   const pathname = usePathname()
+  if (hasOwnChrome(pathname)) {
+    return null
+  }
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
 
   return (
     <header className="border-b border-line bg-white">
-      <Container className="flex min-h-16 flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
-        <Link href="/" className="flex items-center gap-2.5 rounded-leaf focus-ring">
-          <Lily className="size-7 text-navy" />
-          <span className="text-[1.0625rem] font-bold text-navy">{site.name}</span>
+      <Container className="flex min-h-14 flex-wrap items-center gap-x-6 gap-y-1 py-2">
+        <Link href="/" className="font-semibold text-navy focus-ring">
+          {site.name}
         </Link>
-
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <nav aria-label="Hlavná navigácia">
-            <ul className="-mx-3 flex flex-wrap items-center gap-1">
-              {navRoutes.map(({ path, label }) => {
-                const active = isActive(path)
-
-                return (
-                  <li key={path}>
-                    <Link
-                      href={path}
-                      aria-current={active ? 'page' : undefined}
-                      className={`block rounded-leaf px-3 py-2 text-[0.9375rem] font-semibold text-navy underline-offset-10 focus-ring transition-colors duration-200 hover:bg-surface ${
-                        active ? 'underline decoration-yellow decoration-[3px]' : ''
-                      }`}
-                    >
-                      {label}
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
-
-          <AccessMenu />
-        </div>
+        <nav aria-label="Hlavná navigácia" className="ml-auto">
+          <ul className="flex flex-wrap items-center gap-x-4">
+            {navRoutes
+              .filter(({ path }) => path !== '/')
+              .map(({ path, label }) => (
+                <li key={path}>
+                  <Link
+                    href={path}
+                    aria-current={isActive(path) ? 'page' : undefined}
+                    className="text-sm text-navy hover:underline focus-ring aria-[current=page]:font-semibold"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </nav>
+        <AccessMenu />
       </Container>
     </header>
   )

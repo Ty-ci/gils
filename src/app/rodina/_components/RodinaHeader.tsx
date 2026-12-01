@@ -20,6 +20,7 @@ import {
   type SaveState,
   useFamilyContext,
 } from '@/app/rodina/_lib/FamilyContext'
+import { signOut } from '@/lib/access/client'
 import { searchFamily } from '@/lib/rodina/graph'
 
 const tabs: { href: string; label: string; icon: IconKey }[] = [
@@ -369,6 +370,15 @@ export const RodinaHeader = () => {
               </span>
             </button>
             <EditToggle />
+            {/* The site's header (and its access menu) stays off these pages. */}
+            <button
+              type="button"
+              onClick={() => signOut()}
+              title="Zabudnúť heslá v tomto prehliadači"
+              className="cursor-pointer text-sm font-medium text-kr-muted underline-offset-2 hover:text-kr-ink hover:underline"
+            >
+              Odhlásiť
+            </button>
           </div>
         </div>
       </div>
