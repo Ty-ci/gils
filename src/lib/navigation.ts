@@ -5,7 +5,12 @@
 // Safe for the browser: it holds key *names* only, never a password.
 
 /** Rows of the `keys` tab the site uses. Add a name here before using it below. */
-export const accessKeys = ['whole-web-view', 'whole-web-edit'] as const
+export const accessKeys = [
+  'whole-web-view',
+  'rodina-view',
+  'rodina-edit',
+  'whole-web-edit',
+] as const
 
 export type AccessKey = (typeof accessKeys)[number]
 
@@ -17,6 +22,14 @@ export const accessKeyInfo: Record<AccessKey, { label: string; description: stri
   'whole-web-view': {
     label: 'Čítanie',
     description: 'Vidíš chránené stránky webu.',
+  },
+  'rodina-view': {
+    label: 'Rodina',
+    description: 'Vidíš rodinnú kroniku.',
+  },
+  'rodina-edit': {
+    label: 'Úpravy kroniky',
+    description: 'Zapisuješ a upravuješ rodinnú kroniku.',
   },
   'whole-web-edit': {
     label: 'Úpravy',
@@ -41,6 +54,7 @@ type Route = {
  */
 export const ROUTES: Route[] = [
   { path: '/', label: 'Domov', inNav: true, access: null, edit: 'whole-web-edit' },
+  { path: '/rodina', label: 'Rodina', inNav: true, access: 'rodina-view', edit: 'rodina-edit' },
 ]
 
 /**

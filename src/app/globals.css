@@ -44,6 +44,30 @@
 
   --shadow-float: 0 15px 30px rgba(1, 7, 39, 0.13);
 
+  /* ── Rodinná kronika (/rodina): paper, ink and two family branches ── */
+  --color-kr-paper: #f6f1e8;
+  --color-kr-card: #fffdf8;
+  --color-kr-ink: #2a2420;
+  --color-kr-body: #3b332d;
+  --color-kr-muted: #6e6358;
+  --color-kr-line: #e3d9c8;
+  --color-kr-edge: #a89b86;
+  --color-kr-photo: #e9dfcd;
+  --color-kr-accent: #2e4a6b;
+  --color-kr-accent-700: #1e3450;
+  --color-kr-accent-tint: #e6ecf2;
+  --color-kr-ochre: #c9963f;
+  --color-kr-ochre-ink: #6b4e1e;
+  --color-kr-ochre-tint: #f3e7cc;
+  --color-kr-clay: #a4553a;
+  --color-kr-clay-ink: #7a3a24;
+  --color-kr-clay-tint: #f4e1d8;
+  --color-kr-green: #2f5e3a;
+  --color-kr-green-tint: #e3efe5;
+  /* `--font-fraunces` is set by next/font in `app/rodina/layout.tsx`. */
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --shadow-kr: 0 8px 24px rgba(42, 36, 32, 0.1);
+
   /* The lily's turntable spin on the homepage hero. */
   --animate-turntable: turntable 12s linear infinite;
 

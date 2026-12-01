@@ -2,6 +2,6 @@
 // page titles and the password prompt. Change them here, not in the markup.
 
 export const site = {
-  name: 'GILS',
-  description: 'Interný web.',
+  name: 'Osobný web',
+  description: 'Súkromný web s rodinnou kronikou a ďalšími časťami.',
 } as const

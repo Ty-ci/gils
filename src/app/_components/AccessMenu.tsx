@@ -56,7 +56,7 @@ const AccessMenu = () => {
 
   // Edit rides on top of view: dropping it alone leaves the pages readable.
   const extras = keys.slice(1)
-  const isEditing = strongest === 'whole-web-edit'
+  const isEditing = strongest.endsWith('-edit')
 
   return (
     <DialogTrigger>

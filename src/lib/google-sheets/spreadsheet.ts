@@ -1,16 +1,20 @@
-// The one spreadsheet behind the whole site. Today its only tab the site reads
-// is `keys` (passwords, see `src/lib/access/`); content tabs get added as pages
-// that need them are built.
+// The one spreadsheet behind the whole site: the `keys` tab (passwords, see
+// `src/lib/access/`), the family chronicle's tabs (`src/lib/rodina/schema.json`)
+// and the `changelog`. Set its ID in `GOOGLE_SHEET_ID`.
 
 import 'server-only'
 
 import { cleanEnv, getTabIds } from '@/lib/google-sheets/client'
 
-const DEFAULT_SPREADSHEET_ID = '1vVcYRy208UJyqAWzEGkoeDn2bs6qb7SG4KMfYOvmljs'
+/** From `GOOGLE_SHEET_ID` — a copy of the sheet can be used in dev. */
+export const spreadsheetId = (): string => {
+  const id = cleanEnv(process.env.GOOGLE_SHEET_ID)
+  if (!id) {
+    throw new Error('Missing GOOGLE_SHEET_ID — the ID of the family spreadsheet.')
+  }
 
-/** Overridable through `GOOGLE_SHEET_ID`, so a copy can be used in dev. */
-export const spreadsheetId = (): string =>
-  cleanEnv(process.env.GOOGLE_SHEET_ID) || DEFAULT_SPREADSHEET_ID
+  return id
+}
 
 /** Tab ids only change when a tab is deleted and re-created: looked up once. */
 let tabIds: Promise<Map<string, number>> | undefined

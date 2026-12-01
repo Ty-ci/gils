@@ -5,7 +5,6 @@ import { Georama } from 'next/font/google'
 import type { ReactNode } from 'react'
 
 import AccessGate from '@/app/_components/AccessGate'
-import PlaceholderBanner from '@/app/_components/PlaceholderBanner'
 import SiteFooter from '@/app/_components/SiteFooter'
 import SiteHeader from '@/app/_components/SiteHeader'
 import { site } from '@/lib/site'
@@ -29,13 +28,7 @@ export const metadata: Metadata = {
 const RootLayout = ({ children }: { children: ReactNode }) => (
   <html lang="sk" className={georama.variable}>
     <body className="flex min-h-screen flex-col">
-      {/* Banner and header stick as one block, the warning on top: while the
-          site is being built, every page of it carries placeholder content. */}
       <div className="sticky top-0 z-50">
-        <PlaceholderBanner>
-          POZOR, obsah tohto webu je len na ukážku - informácie nie sú smerodajné, slúžia zatiaľ len
-          ako placeholder.
-        </PlaceholderBanner>
         <SiteHeader />
       </div>
       <main className="flex-1">

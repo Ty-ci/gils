@@ -1,0 +1,133 @@
+{
+  "osoby": {
+    "note": "Jeden riadok = jedna osoba. Narodenie, úmrtie a ostatné udalosti sú v karte „udalosti“. Portrét = ID z karty „media“.",
+    "columns": [
+      ["id", "ID"],
+      ["givenName", "Krstné meno"],
+      ["surname", "Priezvisko"],
+      ["birthSurname", "Rodné priezvisko"],
+      ["nickname", "Prezývka"],
+      ["sex", "Pohlavie"],
+      ["branch", "Vetva"],
+      ["living", "Žije"],
+      ["portrait", "Portrét"],
+      ["quote", "Citát"],
+      ["story", "Príbeh"],
+      ["note", "Poznámka"]
+    ]
+  },
+  "vztahy": {
+    "note": "Typ „rodič“: Osoba A je rodič osoby B. Typ „partner“: manželia / partneri. Súrodenci a starí rodičia sa dopočítajú.",
+    "columns": [
+      ["id", "ID"],
+      ["a", "Osoba A"],
+      ["b", "Osoba B"],
+      ["type", "Typ"],
+      ["from", "Od"],
+      ["to", "Do"],
+      ["certainty", "Istota"],
+      ["source", "Zdroj"],
+      ["note", "Poznámka"]
+    ]
+  },
+  "udalosti": {
+    "note": "Typ: narodenie, úmrtie, sobáš, bývanie, štúdium, práca, sťahovanie, iné, dejiny. Dátumy ako text: 1924-03-14, 1924-03 alebo 1924. Presnosť: presne, približne, medzi, pred, po, nevieme. Riadky s rovnakou „Verziou“ sú rôzne verzie tej istej udalosti; „Platná“ = áno pri tej vybranej.",
+    "columns": [
+      ["id", "ID"],
+      ["people", "Osoby"],
+      ["type", "Typ"],
+      ["title", "Názov"],
+      ["from", "Dátum od"],
+      ["to", "Dátum do"],
+      ["precision", "Presnosť"],
+      ["place", "Miesto"],
+      ["description", "Popis"],
+      ["source", "Zdroj"],
+      ["certainty", "Istota"],
+      ["version", "Verzia"],
+      ["valid", "Platná"]
+    ]
+  },
+  "miesta": {
+    "note": "Súradnice sa doplnia samé pri vytvorení miesta na webe. Názov môže byť historický, Obec je dnešná.",
+    "columns": [
+      ["id", "ID"],
+      ["name", "Názov"],
+      ["municipality", "Obec"],
+      ["country", "Krajina"],
+      ["lat", "Lat"],
+      ["lng", "Lng"],
+      ["note", "Poznámka"]
+    ]
+  },
+  "media": {
+    "note": "Typ: foto, audio, video, dokument. Drive URL = odkaz na súbor v Google Drive (zdieľaný so service accountom). Osoby = ID oddelené čiarkou.",
+    "columns": [
+      ["id", "ID"],
+      ["type", "Typ"],
+      ["url", "Drive URL"],
+      ["title", "Názov"],
+      ["date", "Dátum"],
+      ["people", "Osoby"],
+      ["event", "Udalosť"],
+      ["place", "Miesto"],
+      ["narrator", "Rozpráva"],
+      ["transcript", "Prepis"],
+      ["note", "Poznámka"]
+    ]
+  },
+  "zdroje": {
+    "note": "Odkiaľ vieme fakty. Typ: rozhovor, dokument, fotka, spomienka. Rozprávač = ID osoby.",
+    "columns": [
+      ["id", "ID"],
+      ["type", "Typ"],
+      ["narrator", "Rozprávač"],
+      ["date", "Dátum"],
+      ["media", "Médium"],
+      ["description", "Popis"]
+    ]
+  },
+  "rozhovory": {
+    "note": "Stav: prebieha, na kontrolu, hotový. Zdroj = ID riadku v „zdroje“, ktorý web vytvorí sám.",
+    "columns": [
+      ["id", "ID"],
+      ["narrator", "Rozprávač"],
+      ["date", "Dátum"],
+      ["form", "Forma"],
+      ["recording", "Nahrávka"],
+      ["status", "Stav"],
+      ["source", "Zdroj"],
+      ["notes", "Poznámky"]
+    ]
+  },
+  "zaznamy": {
+    "note": "Záznamy z rozhovorov. Stav: návrh, potvrdené, zamietnuté. Cieľ = ID riadku, ktorý vznikol po potvrdení.",
+    "columns": [
+      ["id", "ID"],
+      ["interview", "Rozhovor"],
+      ["time", "Čas"],
+      ["type", "Typ"],
+      ["text", "Text"],
+      ["person", "Osoba"],
+      ["dateText", "Dátum (text)"],
+      ["placeText", "Miesto (text)"],
+      ["certainty", "Istota"],
+      ["status", "Stav"],
+      ["target", "Cieľ"]
+    ]
+  },
+  "otazky": {
+    "note": "Čo ešte nevieme. Kto môže vedieť = ID osoby alebo text (napr. „Štátny archív Bytča“). Stav: otvorená, zodpovedaná.",
+    "columns": [
+      ["id", "ID"],
+      ["question", "Otázka"],
+      ["about", "O kom"],
+      ["whoKnows", "Kto môže vedieť"],
+      ["priority", "Dôležitosť"],
+      ["status", "Stav"],
+      ["answer", "Odpoveď"],
+      ["answerSource", "Zdroj odpovede"],
+      ["origin", "Pridané z"]
+    ]
+  }
+}

@@ -20,8 +20,10 @@ const SHEETS_API = 'https://sheets.googleapis.com/v4/spreadsheets'
 /** Read-only is asked for unless a call actually writes. */
 const READ_SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly'
 const WRITE_SCOPE = 'https://www.googleapis.com/auth/spreadsheets'
+/** Reading files in Google Drive (photos and recordings shared with the service account). */
+export const DRIVE_READ_SCOPE = 'https://www.googleapis.com/auth/drive.readonly'
 
-type Scope = typeof READ_SCOPE | typeof WRITE_SCOPE
+type Scope = typeof READ_SCOPE | typeof WRITE_SCOPE | typeof DRIVE_READ_SCOPE
 
 export type Rows = string[][]
 
@@ -63,7 +65,7 @@ const tokens = new Map<Scope, { value: string; expiresAt: number }>()
  * sign `{header}.{claims}` with the account's private key, hand the assertion
  * to Google, get a bearer token back. Reused until shortly before it expires.
  */
-const getAccessToken = async (scope: Scope): Promise<string> => {
+export const getAccessToken = async (scope: Scope): Promise<string> => {
   const cached = tokens.get(scope)
   if (cached && cached.expiresAt > Date.now()) {
     return cached.value
@@ -236,6 +238,50 @@ export const appendValues = async (
     body: JSON.stringify({ majorDimension: 'ROWS', values }),
     cache: 'no-store',
   })
+
+  if (!response.ok) {
+    throw new Error(`Google Sheets API returned ${response.status}: ${await response.text()}`)
+  }
+}
+
+/**
+ * Structural changes (delete a row, add a tab, …) as `spreadsheets.batchUpdate`
+ * requests. Needs the service account to be an Editor of the spreadsheet.
+ */
+export const batchUpdate = async (spreadsheetId: string, requests: unknown[]): Promise<void> => {
+  const accessToken = await getAccessToken(WRITE_SCOPE)
+
+  const response = await fetch(`${SHEETS_API}/${encodeURIComponent(spreadsheetId)}:batchUpdate`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${accessToken}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ requests }),
+    cache: 'no-store',
+  })
+
+  if (!response.ok) {
+    throw new Error(`Google Sheets API returned ${response.status}: ${await response.text()}`)
+  }
+}
+
+/**
+ * Overwrites several A1 ranges in one call (`values:batchUpdate`), entered as
+ * if typed. Used to write only some cells of a row and leave the rest alone.
+ */
+export const updateRanges = async (
+  spreadsheetId: string,
+  data: { range: string; values: CellValue[][] }[],
+): Promise<void> => {
+  const accessToken = await getAccessToken(WRITE_SCOPE)
+
+  const response = await fetch(
+    `${SHEETS_API}/${encodeURIComponent(spreadsheetId)}/values:batchUpdate`,
+    {
+      method: 'POST',
+      headers: { authorization: `Bearer ${accessToken}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ valueInputOption: 'USER_ENTERED', data }),
+      cache: 'no-store',
+    },
+  )
 
   if (!response.ok) {
     throw new Error(`Google Sheets API returned ${response.status}: ${await response.text()}`)

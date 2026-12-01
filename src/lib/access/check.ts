@@ -7,7 +7,7 @@ import 'server-only'
 import { createHash, timingSafeEqual } from 'node:crypto'
 
 import { cell, columnFinder } from '@/lib/google-sheets/cells'
-import { getValues } from '@/lib/google-sheets/client'
+import { cleanEnv, getValues } from '@/lib/google-sheets/client'
 import { spreadsheetId } from '@/lib/google-sheets/spreadsheet'
 import type { AccessKey } from '@/lib/navigation'
 
@@ -57,6 +57,11 @@ export const hasAccess = async (key: AccessKey | null, password: unknown): Promi
 
   if (typeof password !== 'string' || password === '' || password.length > 256) {
     return false
+  }
+
+  // Demo mode of the family chronicle (no spreadsheet): the password is `demo`.
+  if (cleanEnv(process.env.RODINA_DEMO) === '1' && key.startsWith('rodina-')) {
+    return password === 'demo'
   }
 
   try {
