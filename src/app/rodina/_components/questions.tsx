@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+/* eslint-disable no-void -- "void" marks fire-and-forget calls */
 
 import { PeoplePicker, PersonPicker } from '@/app/rodina/_components/fields'
 import { nameOrText, PersonAvatar } from '@/app/rodina/_components/people'
@@ -15,37 +15,55 @@ import {
   TextInput,
 } from '@/app/rodina/_components/ui'
 import { useFamily, useFamilyContext } from '@/app/rodina/_lib/FamilyContext'
+import { useFeedback } from '@/app/rodina/_lib/feedback'
+import useDraft, { type Restore, useGuardedClose } from '@/app/rodina/_lib/useDraft'
 import { newId, type Question } from '@/lib/rodina/graph'
 import { blankRow, joinIds, type QuestionRow } from '@/lib/rodina/schema'
+
+type QuestionDraft = { row: QuestionRow; about: string[]; whoMode: 'person' | 'text' }
 
 export const QuestionEditor = ({
   question,
   initial,
   onClose,
+  restore,
 }: {
   question?: Question | null
   initial?: Partial<QuestionRow>
   onClose: () => void
+  /** Reopened after a failed save. */
+  restore?: Restore<QuestionDraft>
 }) => {
   const family = useFamily()
-  const { save } = useFamilyContext()
-  const [row, setRow] = useState<QuestionRow>(
-    question?.row ?? blankRow('otazky', { status: 'otvorená', ...initial }),
+  const { saveFrom } = useFamilyContext()
+  const { confirm } = useFeedback()
+  const startRow = question?.row ?? blankRow('otazky', { status: 'otvorená', ...initial })
+  const draft = useDraft<QuestionDraft>(
+    {
+      row: startRow,
+      about: question?.about ?? (initial?.about ? initial.about.split(',') : []),
+      whoMode: !startRow.whoKnows || family.people.has(startRow.whoKnows) ? 'person' : 'text',
+    },
+    restore?.draft,
   )
-  const [about, setAbout] = useState<string[]>(
-    question?.about ?? (initial?.about ? initial.about.split(',') : []),
-  )
-  const [whoMode, setWhoMode] = useState<'person' | 'text'>(
-    !row.whoKnows || family.people.has(row.whoKnows) ? 'person' : 'text',
-  )
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { row } = draft.value
+  const [about, setAbout] = draft.field('about')
+  const [whoMode, setWhoMode] = draft.field('whoMode')
   const set = (patch: Partial<QuestionRow>) =>
-    setRow((current) => ({ ...current, ...patch }) as QuestionRow)
+    draft.update(
+      (current) => ({ ...current, row: { ...current.row, ...patch } as QuestionRow }),
+      `row:${Object.keys(patch).join(',')}`,
+    )
+  const close = useGuardedClose(draft.isDirty, onClose)
   const answered = row.status.startsWith('zodpoved')
 
   const submit = async (remove = false) => {
-    setBusy(true)
+    if (
+      remove &&
+      !(await confirm('Zmazať túto otázku?', { confirmLabel: 'Zmazať', danger: true }))
+    ) {
+      return
+    }
     const id =
       row.id ||
       newId(
@@ -53,24 +71,34 @@ export const QuestionEditor = ({
         row.question.slice(0, 30),
         family.questions.map((q) => q.id),
       )
-    const message = await save(
+    saveFrom(
       remove
         ? [{ op: 'delete', tab: 'otazky', id }]
         : [{ op: 'upsert', tab: 'otazky', row: { ...row, id, about: joinIds(about) } }],
       `Otázka „${row.question.slice(0, 60)}“ ${remove ? 'zmazaná' : question ? (answered ? 'zodpovedaná' : 'upravená') : 'pridaná'}`,
+      onClose,
+      remove
+        ? undefined
+        : (error, closeAgain) => (
+            <QuestionEditor
+              question={question}
+              initial={initial}
+              onClose={closeAgain}
+              restore={{ draft: draft.value, error }}
+            />
+          ),
     )
-    setBusy(false)
-    if (message) {
-      setError(message)
-    } else {
-      onClose()
-    }
   }
 
   return (
-    <CenterDialog isOpen onClose={onClose} title={question ? 'Otázka' : 'Nová otázka'}>
+    <CenterDialog
+      isOpen
+      onClose={close}
+      draft={draft}
+      title={question ? 'Otázka' : 'Nová otázka'}
+    >
       <div className="flex flex-col gap-4">
-        {error ? <ErrorNote>{error}</ErrorNote> : null}
+        {restore ? <ErrorNote>{restore.error}</ErrorNote> : null}
         <TextArea
           label="Čo nevieme"
           rows={2}
@@ -149,19 +177,14 @@ export const QuestionEditor = ({
               variant="danger"
               icon="trash"
               className="mr-auto"
-              disabled={busy}
               onClick={() => void submit(true)}
             >
               Zmazať
             </Btn>
           ) : null}
-          <Btn onClick={onClose}>Zrušiť</Btn>
-          <Btn
-            variant="primary"
-            disabled={busy || !row.question.trim()}
-            onClick={() => void submit()}
-          >
-            {busy ? 'Ukladám…' : 'Uložiť'}
+          <Btn onClick={() => void close()}>Zrušiť</Btn>
+          <Btn variant="primary" disabled={!row.question.trim()} onClick={() => void submit()}>
+            Uložiť
           </Btn>
         </div>
       </div>

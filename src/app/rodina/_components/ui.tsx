@@ -5,8 +5,11 @@
 // design canvas; tokens are the `kr-*` colours in globals.css.
 
 import Link from 'next/link'
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { type ButtonHTMLAttributes, type ReactNode, useEffect, useRef } from 'react'
 import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components'
+
+import { useBackToClose } from '@/app/rodina/_lib/backToClose'
+import type { DraftControls } from '@/app/rodina/_lib/useDraft'
 
 // ── Icons ────────────────────────────────────────────────────────────────────
 
@@ -54,6 +57,10 @@ const paths = {
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   doc: 'M6 3h9l4 4v14H6zM14 3v5h5',
   history: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2',
+  undo: 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
+  redo: 'm15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13',
+  refresh: 'M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5',
+  sheet: 'M4 3h16v18H4zM4 9h16M4 15h16M10 3v18',
 } as const
 
 export type IconKey = keyof typeof paths
@@ -421,9 +428,82 @@ export const SectionLabel = ({ children }: { children: ReactNode }) => (
 
 // ── Dialog ───────────────────────────────────────────────────────────────────
 
+/** Whether a key press lands in a text field - its own undo then wins. */
+export const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+
+/**
+ * Undo / redo of a dialog's unsaved form, next to its ×. Ctrl+Z and
+ * Ctrl+Shift+Z (or Ctrl+Y) step too - outside text fields, which keep their
+ * own undo - while the dialog is the top-most one.
+ */
+const DraftButtons = ({ draft, isTop }: { draft: DraftControls; isTop: () => boolean }) => {
+  const latest = useRef({ draft, isTop })
+  useEffect(() => {
+    latest.current = { draft, isTop }
+  })
+
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase()
+      if (
+        !(event.ctrlKey || event.metaKey) ||
+        event.altKey ||
+        (key !== 'z' && key !== 'y') ||
+        isTyping(event.target) ||
+        !latest.current.isTop()
+      ) {
+        return
+      }
+      event.preventDefault()
+      if (key === 'y' || event.shiftKey) {
+        latest.current.draft.redo()
+      } else {
+        latest.current.draft.undo()
+      }
+    }
+    window.addEventListener('keydown', listener)
+
+    return () => window.removeEventListener('keydown', listener)
+  }, [])
+
+  return (
+    <span className="flex gap-1">
+      <IconBtn
+        icon="undo"
+        label="Späť (Ctrl+Z)"
+        onClick={draft.undo}
+        disabled={!draft.canUndo}
+        className="rounded-full disabled:cursor-not-allowed disabled:opacity-40"
+      />
+      <IconBtn
+        icon="redo"
+        label="Znova (Ctrl+Shift+Z)"
+        onClick={draft.redo}
+        disabled={!draft.canRedo}
+        className="rounded-full disabled:cursor-not-allowed disabled:opacity-40"
+      />
+    </span>
+  )
+}
+
+type DialogProps = {
+  isOpen: boolean
+  /**
+   * Called on ×, Escape, the overlay and the browser's Back. May ask first
+   * (`useGuardedClose`) and resolve once answered.
+   */
+  onClose: () => unknown
+  title: string
+  children: ReactNode
+  /** An edit form's unsaved state: adds undo / redo of it. */
+  draft?: DraftControls
+}
+
 /**
  * A side drawer (wide screens) / full sheet (phones) with a title, a body and
- * a footer of actions. Closes on Escape and on the overlay.
+ * a footer of actions. Closes on Escape, on the overlay and on Back.
  */
 export const Drawer = ({
   isOpen,
@@ -433,79 +513,102 @@ export const Drawer = ({
   children,
   footer,
   wide = false,
-}: {
-  isOpen: boolean
-  onClose: () => void
-  title: string
+  draft,
+}: DialogProps & {
   eyebrow?: string
-  children: ReactNode
   footer?: ReactNode
   wide?: boolean
-}) => (
-  <ModalOverlay
-    isOpen={isOpen}
-    onOpenChange={(open) => (open ? null : onClose())}
-    isDismissable
-    className="fixed inset-0 z-60 flex justify-end bg-kr-ink/30"
-  >
-    <Modal
-      className={`flex size-full flex-col bg-kr-card shadow-kr outline-none ${wide ? 'max-w-[760px]' : 'max-w-[560px]'}`}
+}) => {
+  const { isTop } = useBackToClose(isOpen, onClose)
+
+  return (
+    <ModalOverlay
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open) {
+          onClose()
+        }
+      }}
+      isDismissable
+      className="fixed inset-0 z-60 flex justify-end bg-kr-ink/30"
     >
-      <Dialog className="flex h-full min-h-0 flex-col outline-none">
-        <div className="flex items-center gap-3 border-b border-kr-line px-5 py-4">
-          <div className="min-w-0">
-            {eyebrow ? <p className="text-xs text-kr-muted">{eyebrow}</p> : null}
-            <Heading
-              slot="title"
-              className="truncate font-serif text-[22px] font-semibold text-kr-ink"
-            >
+      <Modal
+        className={`flex size-full flex-col bg-kr-card shadow-kr outline-none ${wide ? 'max-w-[760px]' : 'max-w-[560px]'}`}
+      >
+        <Dialog className="flex h-full min-h-0 flex-col outline-none">
+          <div className="flex items-center gap-3 border-b border-kr-line px-5 py-4">
+            <div className="min-w-0">
+              {eyebrow ? <p className="text-xs text-kr-muted">{eyebrow}</p> : null}
+              <Heading
+                slot="title"
+                className="truncate font-serif text-[22px] font-semibold text-kr-ink"
+              >
+                {title}
+              </Heading>
+            </div>
+            <div className="ml-auto flex shrink-0 items-center gap-1.5">
+              {draft ? <DraftButtons draft={draft} isTop={isTop} /> : null}
+              <IconBtn
+                icon="x"
+                label="Zavrieť"
+                onClick={() => {
+                  onClose()
+                }}
+                className="rounded-full"
+              />
+            </div>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+          {footer ? (
+            <div className="flex flex-wrap items-center gap-2.5 border-t border-kr-line bg-kr-paper px-5 py-4">
+              {footer}
+            </div>
+          ) : null}
+        </Dialog>
+      </Modal>
+    </ModalOverlay>
+  )
+}
+
+/** Centered dialog for short confirmations, pickers and small forms. Closes on Back too. */
+export const CenterDialog = ({ isOpen, onClose, title, children, draft }: DialogProps) => {
+  const { isTop } = useBackToClose(isOpen, onClose)
+
+  return (
+    <ModalOverlay
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open) {
+          onClose()
+        }
+      }}
+      isDismissable
+      className="fixed inset-0 z-60 flex items-start justify-center overflow-y-auto bg-kr-ink/30 p-4 pt-[10vh]"
+    >
+      <Modal className="w-full max-w-[560px] rounded-[20px] border border-kr-line bg-kr-card shadow-kr outline-none">
+        <Dialog className="outline-none">
+          <div className="flex items-center gap-3 border-b border-kr-line px-5 py-3.5">
+            <Heading slot="title" className="font-serif text-xl font-semibold text-kr-ink">
               {title}
             </Heading>
+            <div className="ml-auto flex shrink-0 items-center gap-1.5">
+              {draft ? <DraftButtons draft={draft} isTop={isTop} /> : null}
+              <IconBtn
+                icon="x"
+                label="Zavrieť"
+                onClick={() => {
+                  onClose()
+                }}
+                className="rounded-full"
+              />
+            </div>
           </div>
-          <IconBtn icon="x" label="Zavrieť" onClick={onClose} className="ml-auto rounded-full" />
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
-        {footer ? (
-          <div className="flex flex-wrap items-center gap-2.5 border-t border-kr-line bg-kr-paper px-5 py-4">
-            {footer}
-          </div>
-        ) : null}
-      </Dialog>
-    </Modal>
-  </ModalOverlay>
-)
-
-/** Centered dialog for short confirmations and pickers. */
-export const CenterDialog = ({
-  isOpen,
-  onClose,
-  title,
-  children,
-}: {
-  isOpen: boolean
-  onClose: () => void
-  title: string
-  children: ReactNode
-}) => (
-  <ModalOverlay
-    isOpen={isOpen}
-    onOpenChange={(open) => (open ? null : onClose())}
-    isDismissable
-    className="fixed inset-0 z-60 flex items-start justify-center overflow-y-auto bg-kr-ink/30 p-4 pt-[10vh]"
-  >
-    <Modal className="w-full max-w-[560px] rounded-[20px] border border-kr-line bg-kr-card shadow-kr outline-none">
-      <Dialog className="outline-none">
-        <div className="flex items-center gap-3 border-b border-kr-line px-5 py-3.5">
-          <Heading slot="title" className="font-serif text-xl font-semibold text-kr-ink">
-            {title}
-          </Heading>
-          <IconBtn icon="x" label="Zavrieť" onClick={onClose} className="ml-auto rounded-full" />
-        </div>
-        <div className="p-5">{children}</div>
-      </Dialog>
-    </Modal>
-  </ModalOverlay>
-)
+          <div className="p-5">{children}</div>
+        </Dialog>
+      </Modal>
+    </ModalOverlay>
+  )
+}
 
 export const ErrorNote = ({ children }: { children: ReactNode }) => (
   <p role="alert" className="rounded-[10px] bg-kr-clay-tint px-3 py-2.5 text-sm text-kr-clay-ink">

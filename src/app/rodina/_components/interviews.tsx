@@ -35,7 +35,9 @@ import {
   Select,
   TextInput,
 } from '@/app/rodina/_components/ui'
+import { navigatingAway } from '@/app/rodina/_lib/backToClose'
 import { useFamily, useFamilyContext } from '@/app/rodina/_lib/FamilyContext'
+import useDraft, { type Restore, useGuardedClose } from '@/app/rodina/_lib/useDraft'
 import type { Change } from '@/app/rodina/actions'
 import { formatFuzzy, type FuzzyDate, parseHuman } from '@/lib/rodina/fuzzyDate'
 import {
@@ -78,24 +80,31 @@ const statusOf = (row: EntryRow) => {
 
 // ── Starting an interview ────────────────────────────────────────────────────
 
+type NewInterviewDraft = { narrator: string; date: string; form: string }
+
 const NewInterviewDialog = ({
   narrator: initial,
   onClose,
+  restore,
 }: {
   narrator: string
   onClose: () => void
+  /** Reopened after a failed save. */
+  restore?: Restore<NewInterviewDraft>
 }) => {
   const family = useFamily()
-  const { save } = useFamilyContext()
+  const { saveFrom } = useFamilyContext()
   const router = useRouter()
-  const [narrator, setNarrator] = useState(initial)
-  const [date, setDate] = useState(today())
-  const [form, setForm] = useState('osobne')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const draft = useDraft<NewInterviewDraft>(
+    { narrator: initial, date: today(), form: 'osobne' },
+    restore?.draft,
+  )
+  const [narrator, setNarrator] = draft.field('narrator')
+  const [date, setDate] = draft.field('date')
+  const [form, setForm] = draft.field('form')
+  const close = useGuardedClose(draft.isDirty, onClose)
 
-  const start = async () => {
-    setBusy(true)
+  const start = () => {
     const name = family.people.get(narrator)?.name ?? narrator
     const interviewId = newId(
       'i',
@@ -103,7 +112,7 @@ const NewInterviewDialog = ({
       family.interviews.map((item) => item.id),
     )
     const sourceId = newId('z', `rozhovor ${name} ${date}`, family.sources.keys())
-    const message = await save(
+    saveFrom(
       [
         {
           op: 'upsert',
@@ -130,19 +139,25 @@ const NewInterviewDialog = ({
         },
       ],
       `Rozhovor – ${name} začatý`,
+      // The interview is there at once: straight to it, in place of the dialog's history entry.
+      () => {
+        navigatingAway()
+        router.replace(`/rodina/rozhovory/${encodeURIComponent(interviewId)}`)
+      },
+      (error, closeAgain) => (
+        <NewInterviewDialog
+          narrator={initial}
+          onClose={closeAgain}
+          restore={{ draft: draft.value, error }}
+        />
+      ),
     )
-    setBusy(false)
-    if (message) {
-      setError(message)
-    } else {
-      router.push(`/rodina/rozhovory/${encodeURIComponent(interviewId)}`)
-    }
   }
 
   return (
-    <CenterDialog isOpen onClose={onClose} title="Nový rozhovor">
+    <CenterDialog isOpen onClose={close} draft={draft} title="Nový rozhovor">
       <div className="flex flex-col gap-4">
-        {error ? <ErrorNote>{error}</ErrorNote> : null}
+        {restore ? <ErrorNote>{restore.error}</ErrorNote> : null}
         <PersonPicker
           label="S kým sa rozprávate"
           value={narrator}
@@ -166,14 +181,9 @@ const NewInterviewDialog = ({
           rozhovoru alebo po ňom.
         </p>
         <div className="flex justify-end gap-2">
-          <Btn onClick={onClose}>Zrušiť</Btn>
-          <Btn
-            variant="primary"
-            icon="mic"
-            disabled={busy || !narrator}
-            onClick={() => void start()}
-          >
-            {busy ? 'Pripravujem…' : 'Začať rozhovor'}
+          <Btn onClick={() => void close()}>Zrušiť</Btn>
+          <Btn variant="primary" icon="mic" disabled={!narrator} onClick={start}>
+            Začať rozhovor
           </Btn>
         </div>
       </div>
@@ -318,36 +328,61 @@ export const InterviewList = () => {
 
 // ── Confirming a draft ───────────────────────────────────────────────────────
 
+type ConfirmDraft = {
+  mode: 'event' | 'story'
+  eventType: EventType
+  title: string
+  person: string
+  date: FuzzyDate
+  place: PlaceChoice
+  certainty: Certainty
+  given: string
+  surname: string
+}
+
 const ConfirmEntry = ({
   entry,
   interview,
   onClose,
+  restore,
 }: {
   entry: Entry
   interview: Interview
   onClose: () => void
+  /** Reopened after a failed save. */
+  restore?: Restore<ConfirmDraft>
 }) => {
   const family = useFamily()
-  const { save } = useFamilyContext()
+  const { saveFrom } = useFamilyContext()
   const type = plain(entry.row.type)
   const isPerson = type.startsWith('nova')
   const isQuestion = type.startsWith('otaz')
   const isStory = type.startsWith('prib')
-  const [mode, setMode] = useState<'event' | 'story'>(isStory ? 'story' : 'event')
-  const [eventType, setEventType] = useState<EventType>(
-    type.startsWith('miest') ? 'byvanie' : 'ine',
+  const draft = useDraft<ConfirmDraft>(
+    {
+      mode: isStory ? 'story' : 'event',
+      eventType: type.startsWith('miest') ? 'byvanie' : 'ine',
+      title: entry.row.text.slice(0, 60),
+      person: entry.row.person,
+      date: parseHuman(entry.row.dateText) ?? { from: '', to: '', precision: 'presne' },
+      place: { id: '', created: null },
+      certainty: toCertainty(entry.row.certainty),
+      given: entry.row.text.split(/[\s–,-]+/)[0] ?? '',
+      surname: '',
+    },
+    restore?.draft,
   )
-  const [title, setTitle] = useState(entry.row.text.slice(0, 60))
-  const [person, setPerson] = useState(entry.row.person)
-  const [date, setDate] = useState<FuzzyDate>(
-    parseHuman(entry.row.dateText) ?? { from: '', to: '', precision: 'presne' },
-  )
-  const [place, setPlace] = useState<PlaceChoice>({ id: '', created: null })
-  const [certainty, setCertainty] = useState<Certainty>(toCertainty(entry.row.certainty))
-  const [given, setGiven] = useState(entry.row.text.split(/[\s–,-]+/)[0] ?? '')
-  const [surname, setSurname] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [mode, setMode] = draft.field('mode')
+  const [eventType, setEventType] = draft.field('eventType')
+  const [title, setTitle] = draft.field('title')
+  const [person, setPerson] = draft.field('person')
+  const [date, setDate] = draft.field('date')
+  const [place, setPlace] = draft.field('place')
+  const [certainty, setCertainty] = draft.field('certainty')
+  const [given, setGiven] = draft.field('given')
+  const [surname, setSurname] = draft.field('surname')
+  const [error, setError] = useState<string | null>(restore?.error ?? null)
+  const close = useGuardedClose(draft.isDirty, onClose)
   const source = interview.row.source
   const narrator = nameOrText(family, interview.row.narrator)
 
@@ -364,8 +399,7 @@ const ConfirmEntry = ({
     )
   }
 
-  const confirm = async () => {
-    setBusy(true)
+  const confirm = () => {
     const changes: Change[] = []
     let target: string
     if (isPerson) {
@@ -396,7 +430,6 @@ const ConfirmEntry = ({
     } else if (mode === 'story') {
       const owner = family.people.get(person)
       if (!owner) {
-        setBusy(false)
         setError('Vyberte, ku komu príbeh patrí.')
 
         return
@@ -436,20 +469,23 @@ const ConfirmEntry = ({
       tab: 'zaznamy',
       row: { ...entry.row, status: 'potvrdené', target },
     })
-    const message = await save(
+    saveFrom(
       changes,
       `Rozhovor – ${narrator}: potvrdený záznam „${entry.row.text.slice(0, 50)}“`,
+      onClose,
+      (failure, closeAgain) => (
+        <ConfirmEntry
+          entry={entry}
+          interview={interview}
+          onClose={closeAgain}
+          restore={{ draft: draft.value, error: failure }}
+        />
+      ),
     )
-    setBusy(false)
-    if (message) {
-      setError(message)
-    } else {
-      onClose()
-    }
   }
 
   return (
-    <CenterDialog isOpen onClose={onClose} title="Zapísať do kroniky">
+    <CenterDialog isOpen onClose={close} draft={draft} title="Zapísať do kroniky">
       <div className="flex flex-col gap-4">
         <blockquote className="rounded-xl bg-kr-paper px-4 py-3 text-kr-body">
           „{entry.row.text}“
@@ -529,14 +565,14 @@ const ConfirmEntry = ({
           </>
         )}
         <div className="flex justify-end gap-2">
-          <Btn onClick={onClose}>Zrušiť</Btn>
+          <Btn onClick={() => void close()}>Zrušiť</Btn>
           <Btn
             variant="primary"
             icon="check"
-            disabled={busy || (isPerson ? !given : !person)}
-            onClick={() => void confirm()}
+            disabled={isPerson ? !given : !person}
+            onClick={confirm}
           >
-            {busy ? 'Ukladám…' : 'Zapísať'}
+            Zapísať
           </Btn>
         </div>
       </div>
@@ -586,7 +622,6 @@ export const InterviewSession = ({ id }: { id: string }) => {
   const [certainty, setCertainty] = useState<Certainty>('')
   const [asked, setAsked] = useState<Set<string>>(new Set())
   const [recording, setRecording] = useState('')
-  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [confirming, setConfirming] = useState<Entry | null>(null)
   const [answering, setAnswering] = useState<string | null>(null)
@@ -613,12 +648,16 @@ export const InterviewSession = ({ id }: { id: string }) => {
   const parsedDate = dateText ? parseHuman(dateText) : null
   const recordingMedia = family.media.find((item) => item.id === interview.row.recording)
 
+  /**
+   * The entry shows in the list and the form clears at once, ready for the
+   * next sentence; if the sheet refuses it, what was typed comes back.
+   */
   const capture = async (event: FormEvent) => {
     event.preventDefault()
     if (!text.trim()) {
       return
     }
-    setBusy(true)
+    const typed = { text, dateText, placeText, certainty }
     const minutes = Math.round((Date.now() - startedAt.getTime()) / 60000)
     const row = blankRow('zaznamy', {
       id: newId(
@@ -636,19 +675,23 @@ export const InterviewSession = ({ id }: { id: string }) => {
       certainty: { iste: 'isté', asi: 'asi', neiste: 'neisté', '': '' }[certainty],
       status: 'návrh',
     })
+    setError(null)
+    setText('')
+    setDateText('')
+    setPlaceText('')
+    setCertainty('')
     const message = await save(
       [{ op: 'upsert', tab: 'zaznamy', row }],
       `Rozhovor – ${narratorName}: záznam`,
+      { quiet: true },
     )
-    setBusy(false)
     if (message) {
       setError(message)
-    } else {
-      setError(null)
-      setText('')
-      setDateText('')
-      setPlaceText('')
-      setCertainty('')
+      // Back into the form - unless something new is being typed there already.
+      setText((current) => current || typed.text)
+      setDateText((current) => current || typed.dateText)
+      setPlaceText((current) => current || typed.placeText)
+      setCertainty((current) => current || typed.certainty)
     }
   }
 
@@ -662,6 +705,8 @@ export const InterviewSession = ({ id }: { id: string }) => {
     if (!recording.trim()) {
       return
     }
+    const link = recording
+    setRecording('')
     const mediaId = newId(
       'a',
       `rozhovor ${narratorName} ${interview.row.date}`,
@@ -675,7 +720,7 @@ export const InterviewSession = ({ id }: { id: string }) => {
           row: blankRow('media', {
             id: mediaId,
             type: 'audio',
-            url: recording,
+            url: link,
             title: `Rozhovor – ${narratorName}`,
             date: interview.row.date,
             narrator: interview.row.narrator,
@@ -699,8 +744,7 @@ export const InterviewSession = ({ id }: { id: string }) => {
     )
     if (message) {
       setError(message)
-    } else {
-      setRecording('')
+      setRecording((current) => current || link)
     }
   }
 
@@ -864,9 +908,9 @@ export const InterviewSession = ({ id }: { id: string }) => {
                   type="submit"
                   variant="primary"
                   className="ml-auto"
-                  disabled={busy || !text.trim()}
+                  disabled={!text.trim()}
                 >
-                  {busy ? 'Zapisujem…' : 'Zapísať'}{' '}
+                  Zapísať{' '}
                   <span className="font-normal opacity-75">Enter</span>
                 </Btn>
               </div>

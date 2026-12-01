@@ -2,12 +2,24 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 
 import PasswordForm from '@/app/_components/PasswordForm'
 import { PersonAvatar, personHref } from '@/app/rodina/_components/people'
-import { Btn, CenterDialog, Icon, type IconKey, inputClass } from '@/app/rodina/_components/ui'
-import { useFamilyContext } from '@/app/rodina/_lib/FamilyContext'
+import {
+  Btn,
+  CenterDialog,
+  Icon,
+  type IconKey,
+  inputClass,
+  isTyping,
+} from '@/app/rodina/_components/ui'
+import { isDialogOpen, navigatingAway } from '@/app/rodina/_lib/backToClose'
+import {
+  type HistoryControls,
+  type SaveState,
+  useFamilyContext,
+} from '@/app/rodina/_lib/FamilyContext'
 import { searchFamily } from '@/lib/rodina/graph'
 
 const tabs: { href: string; label: string; icon: IconKey }[] = [
@@ -42,7 +54,9 @@ const SearchDialog = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
           event.preventDefault()
           const first = results.people[0]
           if (first) {
-            router.push(personHref(first.id))
+            // In place of the dialog's history entry: Back then returns to where the search began.
+            navigatingAway()
+            router.replace(personHref(first.id))
             onClose()
           }
         }}
@@ -62,6 +76,7 @@ const SearchDialog = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
           <li key={person.id}>
             <Link
               href={personHref(person.id)}
+              replace
               onClick={onClose}
               className="flex min-h-11 items-center gap-3 rounded-xl p-2 hover:bg-kr-paper focus-visible:outline-2 focus-visible:outline-kr-accent"
             >
@@ -81,6 +96,7 @@ const SearchDialog = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
           <li key={place.id}>
             <Link
               href={`/rodina/mapa?miesto=${encodeURIComponent(place.id)}`}
+              replace
               onClick={onClose}
               className="flex min-h-11 items-center gap-3 rounded-xl p-2 text-kr-body hover:bg-kr-paper"
             >
@@ -145,9 +161,143 @@ const EditToggle = () => {
   )
 }
 
+const SAVE_LABELS: Record<SaveState, string> = {
+  idle: 'Údaje z tabuľky',
+  saving: 'Ukladám…',
+  saved: 'Uložené v tabuľke',
+  error: 'Posledná zmena sa neuložila',
+}
+
+const BAR_BUTTON =
+  'inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-[#e3cfa3] bg-kr-card text-kr-ochre-ink hover:border-kr-ochre focus-visible:outline-2 focus-visible:outline-kr-accent disabled:cursor-not-allowed disabled:opacity-40'
+
+/**
+ * Undo / redo of saved changes; also Ctrl+Z, Ctrl+Shift+Z and Ctrl+Y outside
+ * text fields while no dialog is open (an open editor undoes its own form).
+ */
+const UndoRedo = ({ history }: { history: HistoryControls }) => {
+  const latest = useRef(history)
+  useEffect(() => {
+    latest.current = history
+  })
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase()
+      if (
+        !(event.ctrlKey || event.metaKey) ||
+        event.altKey ||
+        (key !== 'z' && key !== 'y') ||
+        isTyping(event.target) ||
+        isDialogOpen()
+      ) {
+        return
+      }
+      event.preventDefault()
+      if (latest.current.isBusy) {
+        return
+      }
+      if (key === 'y' || event.shiftKey) {
+        latest.current.redo()
+      } else {
+        latest.current.undo()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  const { undoLabel, redoLabel, isBusy, undo, redo } = history
+  const undoTitle = undoLabel ? `Späť: ${undoLabel} (Ctrl+Z)` : 'Nie je čo vrátiť'
+  const redoTitle = redoLabel ? `Znova: ${redoLabel} (Ctrl+Shift+Z)` : 'Nie je čo zopakovať'
+
+  return (
+    <span className="flex gap-1">
+      <button
+        type="button"
+        onClick={undo}
+        disabled={!undoLabel || isBusy}
+        aria-label={undoTitle}
+        title={undoTitle}
+        className={BAR_BUTTON}
+      >
+        <Icon name="undo" className="size-4" />
+      </button>
+      <button
+        type="button"
+        onClick={redo}
+        disabled={!redoLabel || isBusy}
+        aria-label={redoTitle}
+        title={redoTitle}
+        className={BAR_BUTTON}
+      >
+        <Icon name="redo" className="size-4" />
+      </button>
+    </span>
+  )
+}
+
+/** The edit mode's strip: what it does, undo / redo, whether changes are saved, reload, done. */
+const EditBar = () => {
+  const { setEditing, history, saveState, sheetUrl, reload, isReloading } = useFamilyContext()
+  const reloadLabel = isReloading ? 'Načítavam…' : 'Načítať znova z tabuľky'
+
+  return (
+    <div className="border-b border-[#e3cfa3] bg-kr-ochre-tint">
+      <div className="mx-auto flex max-w-[1376px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 text-sm text-kr-ochre-ink sm:px-8">
+        <Icon name="unlock" className="size-4" />
+        <span className="min-w-0 flex-[1_1_320px]">
+          <strong className="font-semibold">Režim úprav.</strong> Pri osobách a udalostiach sa
+          objavia tlačidlá na úpravu a „+“ na pridanie príbuzných. Zmeny sa zapisujú do tabuľky
+          hneď.
+        </span>
+        <span className="ml-auto flex items-center gap-2">
+          <UndoRedo history={history} />
+          <span
+            role="status"
+            className={`px-1 text-xs ${saveState === 'error' ? 'font-semibold text-kr-clay-ink' : ''}`}
+          >
+            {SAVE_LABELS[saveState]}
+          </span>
+          {sheetUrl ? (
+            <a
+              href={sheetUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Otvoriť tabuľku"
+              title="Otvoriť tabuľku"
+              className={BAR_BUTTON}
+            >
+              <Icon name="sheet" className="size-4" />
+            </a>
+          ) : null}
+          <button
+            type="button"
+            onClick={reload}
+            disabled={isReloading}
+            aria-label={reloadLabel}
+            title={reloadLabel}
+            className={BAR_BUTTON}
+          >
+            <Icon name="refresh" className={`size-4 ${isReloading ? 'animate-spin' : ''}`} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setEditing(false)}
+            className="ml-1 cursor-pointer font-semibold underline underline-offset-2"
+          >
+            Ukončiť úpravy
+          </button>
+        </span>
+      </div>
+    </div>
+  )
+}
+
 export const RodinaHeader = () => {
   const pathname = usePathname()
-  const { family, editing, setEditing, demo } = useFamilyContext()
+  const { family, editing, demo } = useFamilyContext()
   const [searching, setSearching] = useState(false)
   const openQuestions = family?.questions.filter((question) => question.open).length ?? 0
 
@@ -222,24 +372,7 @@ export const RodinaHeader = () => {
           </div>
         </div>
       </div>
-      {editing ? (
-        <div className="border-b border-[#e3cfa3] bg-kr-ochre-tint">
-          <div className="mx-auto flex max-w-[1376px] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 text-sm text-kr-ochre-ink sm:px-8">
-            <Icon name="unlock" className="size-4" />
-            <span>
-              <strong className="font-semibold">Režim úprav.</strong> Pri osobách a udalostiach sa
-              objavia tlačidlá na úpravu a „+“ na pridanie príbuzných. Zmeny sa zapisujú do tabuľky.
-            </span>
-            <button
-              type="button"
-              onClick={() => setEditing(false)}
-              className="ml-auto cursor-pointer font-semibold underline underline-offset-2"
-            >
-              Ukončiť úpravy
-            </button>
-          </div>
-        </div>
-      ) : null}
+      {editing ? <EditBar /> : null}
       {demo ? (
         <div className="bg-kr-accent-tint">
           <p className="mx-auto max-w-[1376px] px-4 py-2 text-[13px] text-kr-accent sm:px-8">

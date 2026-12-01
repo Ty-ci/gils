@@ -34,13 +34,12 @@ import {
 
 const ConflictBox = ({ event }: { event: FamilyEvent }) => {
   const { editing, save } = useFamilyContext()
-  const [busy, setBusy] = useState(false)
   const [asking, setAsking] = useState(false)
   const all = [event, ...event.versions]
 
-  const choose = async (chosen: FamilyEvent) => {
-    setBusy(true)
-    await save(
+  // Shows at once; a failed save puts the versions back and says why.
+  const choose = (chosen: FamilyEvent) =>
+    void save(
       all.map((version) => ({
         op: 'upsert' as const,
         tab: 'udalosti' as const,
@@ -48,8 +47,6 @@ const ConflictBox = ({ event }: { event: FamilyEvent }) => {
       })),
       `${eventTypeInfo[event.type].label}: platná verzia ${chosen.dateLabel}`,
     )
-    setBusy(false)
-  }
 
   return (
     <div className="mt-2.5 flex flex-col gap-2 rounded-xl border border-kr-ochre bg-kr-ochre-tint px-3.5 py-3">
@@ -74,8 +71,7 @@ const ConflictBox = ({ event }: { event: FamilyEvent }) => {
               <Btn
                 variant="ghost"
                 className="min-h-8 self-start px-0"
-                disabled={busy}
-                onClick={() => void choose(version)}
+                onClick={() => choose(version)}
               >
                 Označiť ako platnú
               </Btn>

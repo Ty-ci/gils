@@ -7,24 +7,31 @@
 import { cookies } from 'next/headers'
 
 import { hasAccess } from '@/lib/access/check'
+import { tabUrl } from '@/lib/google-sheets/spreadsheet'
+import {
+  type Change,
+  type HistoryDirection,
+  isStale,
+  patchesFor,
+  replayChanges,
+  type RowPatch,
+  toChanges,
+  toPatches,
+} from '@/lib/rodina/changes'
 import { DriveError, inspectFile, MEDIA_COOKIE } from '@/lib/rodina/drive'
 import { driveFileId } from '@/lib/rodina/graph'
+import type { FamilyData } from '@/lib/rodina/schema'
 import {
-  blankRow,
-  columnsOf,
-  type FamilyData,
-  type Row,
-  type TabName,
-  tabNames,
-} from '@/lib/rodina/schema'
-import {
-  deleteRow,
+  cachedSheet,
   isDemo,
   logChange,
   readChangelog,
-  readFamily,
-  upsertRow,
+  readSheet,
+  SheetError,
+  writeChanges,
 } from '@/lib/rodina/store'
+
+export type { Change } from '@/lib/rodina/changes'
 
 const FAILURE_DELAY_MS = 800
 
@@ -33,18 +40,65 @@ const deny = async () => {
 }
 
 export type LoadResult =
-  | { ok: true; data: FamilyData; demo: boolean }
+  | {
+      ok: true
+      data: FamilyData
+      demo: boolean
+      /** When the data was read from the sheet (ms since epoch); it may come from a short cache. */
+      readAt: number
+      /** Whether the edit password sent along still allows changes. */
+      canEdit: boolean
+      /** Opens the spreadsheet - only for those who may edit. */
+      sheetUrl: string
+    }
   | { ok: false; reason: 'access' | 'sheet'; message?: string }
 
-/** The whole family, for anyone holding the view password. */
-export const loadFamily = async (password: string): Promise<LoadResult> => {
+/**
+ * Lets `<img>` / `<audio>` load files from `/rodina/media/…`: they can't send
+ * a header, so the view password goes into an httpOnly cookie once it's
+ * verified. Set only when it changes - setting a cookie refreshes the route.
+ */
+const authorizeMedia = async (password: string) => {
+  const jar = await cookies()
+  if (jar.get(MEDIA_COOKIE)?.value === password) {
+    return
+  }
+  jar.set(MEDIA_COOKIE, password, {
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/rodina',
+    maxAge: 60 * 60 * 24 * 30,
+  })
+}
+
+/**
+ * The whole family, for anyone holding the view password; with the stored
+ * edit password too, says whether it still allows changes - one round trip
+ * settles both. `fresh` skips the server's short cache (the reload button,
+ * after a failed save).
+ */
+export const loadFamily = async (
+  password: string,
+  editPassword?: string,
+  fresh?: boolean,
+): Promise<LoadResult> => {
   if (!(await hasAccess('rodina-view', password))) {
     await deny()
 
     return { ok: false, reason: 'access' }
   }
   try {
-    return { ok: true, data: await readFamily(), demo: isDemo() }
+    const [sheet, canEdit] = await Promise.all([
+      fresh === true ? readSheet() : cachedSheet(),
+      typeof editPassword === 'string' && editPassword !== ''
+        ? hasAccess('rodina-edit', editPassword)
+        : false,
+      authorizeMedia(password),
+    ])
+    const sheetUrl = canEdit && !isDemo() ? await tabUrl('osoby').catch(() => '') : ''
+
+    return { ok: true, data: sheet.data, demo: isDemo(), readAt: sheet.readAt, canEdit, sheetUrl }
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Failed to read the family sheet:', error)
@@ -57,46 +111,49 @@ export const loadFamily = async (password: string): Promise<LoadResult> => {
   }
 }
 
-/**
- * Lets `<img>` / `<audio>` load files from `/rodina/media/…`: they can't send
- * a header, so the view password goes into an httpOnly cookie once it's verified.
- */
-export const authorizeMedia = async (password: string): Promise<boolean> => {
-  if (!(await hasAccess('rodina-view', password))) {
-    return false
-  }
-  const jar = await cookies()
-  jar.set(MEDIA_COOKIE, password, {
-    httpOnly: true,
-    sameSite: 'strict',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/rodina',
-    maxAge: 60 * 60 * 24 * 30,
-  })
+export type SaveResult =
+  | {
+      ok: true
+      data: FamilyData
+      readAt: number
+      /** What the save did to the sheet's rows - for undo. Absent when nothing changed. */
+      undo?: RowPatch[]
+    }
+  | {
+      ok: false
+      message: string
+      /** The edit password doesn't allow changes (any more). */
+      denied?: boolean
+      /** Undo / redo: the rows changed since - the step can't be taken any more. */
+      stale?: boolean
+    }
 
-  return true
+const editDenied: SaveResult = {
+  ok: false,
+  message: 'Heslo na úpravy nesedí. Zadajte ho znova.',
+  denied: true,
 }
 
-export type Change =
-  | { op: 'upsert'; tab: TabName; row: Record<string, string> }
-  | { op: 'delete'; tab: TabName; id: string }
+const failed = (error: unknown): SaveResult => {
+  if (error instanceof SheetError) {
+    return { ok: false, message: error.message }
+  }
+  // eslint-disable-next-line no-console
+  console.error('Failed to save changes:', error)
 
-export type SaveResult = { ok: true; data: FamilyData } | { ok: false; message: string }
-
-/** Only the schema's own columns, every value a trimmed string. */
-const cleanRow = <T extends TabName>(tab: T, values: Record<string, string>): Row<T> => {
-  const picked: Record<string, string> = {}
-  columnsOf(tab).forEach(([key]) => {
-    const value = values[key]
-    picked[key] = typeof value === 'string' ? value.slice(0, 20_000) : ''
-  })
-
-  return blankRow(tab, picked as Partial<Row<T>>)
+  return {
+    ok: false,
+    message:
+      error instanceof Error
+        ? `Zmeny sa nepodarilo uložiť: ${error.message}.`
+        : 'Zmeny sa nepodarilo uložiť.',
+  }
 }
 
 /**
  * Writes a batch of changes in order, logs them and returns the family as it
- * is now. `summary` is the one-line changelog entry („Mária Kováčová: …“).
+ * is now, with the undo record. `summary` is the one-line changelog entry
+ * („Mária Kováčová: …“).
  */
 export const saveChanges = async (
   editPassword: string,
@@ -106,39 +163,62 @@ export const saveChanges = async (
   if (!(await hasAccess('rodina-edit', editPassword))) {
     await deny()
 
-    return { ok: false, message: 'Heslo na úpravy nesedí. Zadajte ho znova.' }
+    return editDenied
   }
-  if (!Array.isArray(changes) || changes.length === 0 || changes.length > 200) {
+  const checked = toChanges(changes)
+  if (!checked) {
     return { ok: false, message: 'Nie je čo uložiť.' }
   }
 
   try {
-    // One after another, in order: a new place must exist before the event that names it.
-    await changes.reduce(async (previous, change) => {
-      await previous
-      if (!tabNames.includes(change.tab)) {
-        throw new Error(`Neznáma karta ${change.tab}`)
-      }
-      if (change.op === 'delete') {
-        await deleteRow(change.tab, change.id)
-      } else {
-        await upsertRow(change.tab, cleanRow(change.tab, change.row))
-      }
-    }, Promise.resolve())
-    await logChange('/rodina', summary.slice(0, 400))
+    const { before, after } = await writeChanges(checked)
+    await logChange('/rodina', typeof summary === 'string' ? summary.slice(0, 400) : '')
+    const undo = patchesFor(checked, before.data, after.data)
 
-    return { ok: true, data: await readFamily() }
+    return { ok: true, data: after.data, readAt: after.readAt, undo: undo.length ? undo : undefined }
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error('Failed to save changes:', error)
+    return failed(error)
+  }
+}
 
-    return {
-      ok: false,
-      message:
-        error instanceof Error
-          ? `Zmeny sa nepodarilo uložiť: ${error.message}.`
-          : 'Zmeny sa nepodarilo uložiť.',
+/**
+ * Takes a recorded step back (`undo`) or again (`redo`) - only if its rows
+ * still look as the step left them, so nobody's later change is overwritten.
+ */
+export const applyHistory = async (
+  editPassword: string,
+  patches: RowPatch[],
+  direction: HistoryDirection,
+  label: string,
+): Promise<SaveResult> => {
+  if (!(await hasAccess('rodina-edit', editPassword))) {
+    await deny()
+
+    return editDenied
+  }
+  const checked = toPatches(patches)
+  if (!checked || (direction !== 'undo' && direction !== 'redo')) {
+    return { ok: false, message: 'Tento krok sa nedá vrátiť.', stale: true }
+  }
+
+  const stale =
+    'Tieto údaje medzitým niekto zmenil – vrátením by sa prepísala novšia zmena. Upravte to ručne.'
+  try {
+    const { after } = await writeChanges(replayChanges(checked, direction), (current) =>
+      checked.some((patch) => isStale(patch, direction, current)) ? stale : null,
+    )
+    await logChange(
+      '/rodina',
+      `${direction === 'undo' ? 'Späť' : 'Znova'}: ${typeof label === 'string' ? label.slice(0, 380) : ''}`,
+    )
+
+    return { ok: true, data: after.data, readAt: after.readAt }
+  } catch (error) {
+    if (error instanceof SheetError && error.message === stale) {
+      return { ok: false, message: stale, stale: true }
     }
+
+    return failed(error)
   }
 }
 

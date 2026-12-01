@@ -1,8 +1,12 @@
 'use client'
 
+/* eslint-disable no-void -- "void" marks fire-and-forget calls */
+
 // The edit drawers: a person, an event, a photo or recording, and adding a
-// relative. Each composes a batch of row changes and hands it to `save()`;
-// the sheet is the only source of truth, the page re-reads it afterwards.
+// relative. Each keeps its form in a draft (undo / redo inside the form, and
+// a question before throwing changes away), composes a batch of row changes
+// on Save and hands it to `saveFrom()`: the drawer closes and the change shows
+// at once; if the sheet refuses it, the drawer reopens with what was typed.
 
 import { useState } from 'react'
 
@@ -28,6 +32,8 @@ import {
   TextInput,
 } from '@/app/rodina/_components/ui'
 import { useFamily, useFamilyContext } from '@/app/rodina/_lib/FamilyContext'
+import { useFeedback } from '@/app/rodina/_lib/feedback'
+import useDraft, { type Restore, useGuardedClose } from '@/app/rodina/_lib/useDraft'
 import { type Change, checkDriveLink } from '@/app/rodina/actions'
 import { type FuzzyDate, toPrecision } from '@/lib/rodina/fuzzyDate'
 import {
@@ -70,54 +76,70 @@ const dateOf = (row: EventRow | undefined): FuzzyDate => ({
   precision: toPrecision(row?.precision ?? ''),
 })
 
-const useSaving = () => {
-  const { save } = useFamilyContext()
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const run = async (changes: Change[], summary: string, onDone: () => void) => {
-    setBusy(true)
-    setError(null)
-    const message = await save(changes, summary)
-    setBusy(false)
-    if (message) {
-      setError(message)
-    } else {
-      onDone()
-    }
-  }
-
-  return { busy, error, run }
-}
-
 // ── Event ────────────────────────────────────────────────────────────────────
+
+type EventDraft = {
+  type: EventType
+  title: string
+  people: string[]
+  date: FuzzyDate
+  place: PlaceChoice
+  description: string
+  source: SourceChoice
+  certainty: Certainty
+}
 
 export const EventEditor = ({
   event,
   initial,
   onClose,
+  restore,
 }: {
   /** The event to change; absent = a new one. */
   event?: FamilyEvent | null
   /** Prefill for a new event (people, type…). */
   initial?: Partial<EventRow>
   onClose: () => void
+  /** Reopened after a failed save. */
+  restore?: Restore<EventDraft>
 }) => {
   const family = useFamily()
-  const { busy, error, run } = useSaving()
+  const { saveFrom } = useFamilyContext()
+  const { confirm } = useFeedback()
   const base = event?.row ?? blankRow('udalosti', initial)
-  const [type, setType] = useState<EventType>(
-    event?.type ?? (initial?.type as EventType | undefined) ?? 'byvanie',
+  const draft = useDraft<EventDraft>(
+    {
+      type: event?.type ?? (initial?.type as EventType | undefined) ?? 'byvanie',
+      title: base.title,
+      people: event?.people ?? (initial?.people ? initial.people.split(',') : []),
+      date: dateOf(base),
+      place: { id: base.place, created: null },
+      description: base.description,
+      source: { id: base.source, created: null },
+      certainty: toCertainty(base.certainty),
+    },
+    restore?.draft,
   )
-  const [title, setTitle] = useState(base.title)
-  const [people, setPeople] = useState<string[]>(
-    event?.people ?? (initial?.people ? initial.people.split(',') : []),
-  )
-  const [date, setDate] = useState<FuzzyDate>(dateOf(base))
-  const [place, setPlace] = useState<PlaceChoice>({ id: base.place, created: null })
-  const [description, setDescription] = useState(base.description)
-  const [source, setSource] = useState<SourceChoice>({ id: base.source, created: null })
-  const [certainty, setCertainty] = useState<Certainty>(toCertainty(base.certainty))
+  const [type, setType] = draft.field('type')
+  const [title, setTitle] = draft.field('title')
+  const [people, setPeople] = draft.field('people')
+  const [date, setDate] = draft.field('date')
+  const [place, setPlace] = draft.field('place')
+  const [description, setDescription] = draft.field('description')
+  const [source, setSource] = draft.field('source')
+  const [certainty, setCertainty] = draft.field('certainty')
+  const close = useGuardedClose(draft.isDirty, onClose)
   const stay = eventTypeInfo[type].stay
+
+  const submit = (changes: Change[], summary: string) =>
+    saveFrom(changes, summary, onClose, (error, closeAgain) => (
+      <EventEditor
+        event={event}
+        initial={initial}
+        onClose={closeAgain}
+        restore={{ draft: draft.value, error }}
+      />
+    ))
 
   const rowNow = (): EventRow => ({
     ...base,
@@ -144,10 +166,9 @@ export const EventEditor = ({
 
   const save = () => {
     const row = rowNow()
-    void run(
+    submit(
       [...placeChanges(place), ...sourceChanges(source), { op: 'upsert', tab: 'udalosti', row }],
       `${label(row)} ${event ? 'upravené' : 'pridané'}`,
-      onClose,
     )
   }
 
@@ -169,7 +190,7 @@ export const EventEditor = ({
       source: '',
       certainty: '',
     }
-    void run(
+    submit(
       [
         ...placeChanges(place),
         ...sourceChanges(source),
@@ -177,56 +198,56 @@ export const EventEditor = ({
         { op: 'upsert', tab: 'udalosti', row: copy },
       ],
       `${label(row)}: pridaná druhá verzia`,
-      onClose,
     )
+  }
+
+  const remove = async () => {
+    if (
+      event &&
+      (await confirm('Naozaj zmazať túto udalosť?', { confirmLabel: 'Zmazať', danger: true }))
+    ) {
+      saveFrom(
+        [{ op: 'delete', tab: 'udalosti', id: event.id }],
+        `${label(event.row)} zmazané`,
+        onClose,
+      )
+    }
   }
 
   return (
     <Drawer
       isOpen
-      onClose={onClose}
+      onClose={close}
+      draft={draft}
       eyebrow={event ? 'Upraviť udalosť' : 'Nová udalosť'}
       title={title || eventTypeInfo[type].label}
       footer={
         <>
           {event ? (
-            <Btn
-              variant="danger"
-              icon="trash"
-              disabled={busy}
-              onClick={() => {
-                if (window.confirm('Naozaj zmazať túto udalosť?')) {
-                  void run(
-                    [{ op: 'delete', tab: 'udalosti', id: event.id }],
-                    `${label(event.row)} zmazané`,
-                    onClose,
-                  )
-                }
-              }}
-            >
+            <Btn variant="danger" icon="trash" onClick={() => void remove()}>
               Zmazať
             </Btn>
           ) : null}
           {event ? (
-            <Btn variant="ghost" disabled={busy} onClick={addVersion}>
+            <Btn variant="ghost" onClick={addVersion}>
               Iná verzia
             </Btn>
           ) : null}
-          <Btn className="ml-auto" onClick={onClose}>
+          <Btn className="ml-auto" onClick={() => void close()}>
             Zrušiť
           </Btn>
           <Btn
             variant="primary"
-            disabled={busy || (people.length === 0 && type !== 'dejiny')}
+            disabled={people.length === 0 && type !== 'dejiny'}
             onClick={save}
           >
-            {busy ? 'Ukladám…' : 'Uložiť'}
+            Uložiť
           </Btn>
         </>
       }
     >
       <div className="flex flex-col gap-4">
-        {error ? <ErrorNote>{error}</ErrorNote> : null}
+        {restore ? <ErrorNote>{restore.error}</ErrorNote> : null}
         <div className="flex flex-col gap-1.5">
           <span className="text-[13px] font-medium text-kr-body">Druh</span>
           <Segmented
@@ -268,31 +289,53 @@ export const EventEditor = ({
 const lifeEvent = (person: Person | null, type: 'narodenie' | 'umrtie') =>
   person ? (type === 'narodenie' ? person.birth : person.death) : null
 
+type PersonDraft = {
+  row: PersonRow
+  birth: FuzzyDate
+  birthPlace: PlaceChoice
+  death: FuzzyDate
+  deathPlace: PlaceChoice
+  source: SourceChoice
+}
+
 export const PersonEditor = ({
   person,
   onClose,
+  restore,
 }: {
   person: Person | null
   onClose: () => void
+  /** Reopened after a failed save. */
+  restore?: Restore<PersonDraft>
 }) => {
   const family = useFamily()
-  const { busy, error, run } = useSaving()
-  const [row, setRow] = useState<PersonRow>(person?.row ?? blankRow('osoby', { living: 'áno' }))
+  const { saveFrom } = useFamilyContext()
+  const { confirm } = useFeedback()
   const birthEvent = lifeEvent(person, 'narodenie')
   const deathEvent = lifeEvent(person, 'umrtie')
-  const [birth, setBirth] = useState<FuzzyDate>(dateOf(birthEvent?.row))
-  const [birthPlace, setBirthPlace] = useState<PlaceChoice>({
-    id: birthEvent?.row.place ?? '',
-    created: null,
-  })
-  const [death, setDeath] = useState<FuzzyDate>(dateOf(deathEvent?.row))
-  const [deathPlace, setDeathPlace] = useState<PlaceChoice>({
-    id: deathEvent?.row.place ?? '',
-    created: null,
-  })
-  const [source, setSource] = useState<SourceChoice>({ id: '', created: null })
+  const draft = useDraft<PersonDraft>(
+    {
+      row: person?.row ?? blankRow('osoby', { living: 'áno' }),
+      birth: dateOf(birthEvent?.row),
+      birthPlace: { id: birthEvent?.row.place ?? '', created: null },
+      death: dateOf(deathEvent?.row),
+      deathPlace: { id: deathEvent?.row.place ?? '', created: null },
+      source: { id: '', created: null },
+    },
+    restore?.draft,
+  )
+  const { row } = draft.value
+  const [birth, setBirth] = draft.field('birth')
+  const [birthPlace, setBirthPlace] = draft.field('birthPlace')
+  const [death, setDeath] = draft.field('death')
+  const [deathPlace, setDeathPlace] = draft.field('deathPlace')
+  const [source, setSource] = draft.field('source')
   const set = (patch: Partial<PersonRow>) =>
-    setRow((current) => ({ ...current, ...patch }) as PersonRow)
+    draft.update(
+      (current) => ({ ...current, row: { ...current.row, ...patch } as PersonRow }),
+      `row:${Object.keys(patch).join(',')}`,
+    )
+  const close = useGuardedClose(draft.isDirty, onClose)
   const living = plain(row.living).startsWith('a')
   const photos = person
     ? family.media.filter((item) => item.kind === 'foto' && item.people.includes(person.id))
@@ -340,59 +383,68 @@ export const PersonEditor = ({
       lifeChange(deathEvent, 'umrtie', death, deathPlace)
     }
 
-    void run(changes, `${name}: ${person ? 'údaje upravené' : 'nová osoba'}`, onClose)
+    saveFrom(
+      changes,
+      `${name}: ${person ? 'údaje upravené' : 'nová osoba'}`,
+      onClose,
+      (error, closeAgain) => (
+        <PersonEditor
+          person={person}
+          onClose={closeAgain}
+          restore={{ draft: draft.value, error }}
+        />
+      ),
+    )
+  }
+
+  const remove = async () => {
+    if (
+      !person ||
+      !(await confirm(`Zmazať ${person.name} aj s väzbami na rodinu? Udalosti a médiá ostanú.`, {
+        confirmLabel: 'Zmazať',
+        danger: true,
+      }))
+    ) {
+      return
+    }
+    saveFrom(
+      [
+        { op: 'delete', tab: 'osoby', id: person.id },
+        ...family.relations
+          .filter((relation) => relation.a === person.id || relation.b === person.id)
+          .map((relation): Change => ({ op: 'delete', tab: 'vztahy', id: relation.id })),
+      ],
+      `${person.name}: zmazaná`,
+      onClose,
+    )
   }
 
   return (
     <Drawer
       isOpen
-      onClose={onClose}
+      onClose={close}
+      draft={draft}
       eyebrow={person ? 'Upraviť osobu' : 'Nová osoba'}
       title={[row.givenName, row.surname].filter(Boolean).join(' ') || 'Nová osoba'}
       footer={
         <>
           {person ? (
-            <Btn
-              variant="danger"
-              icon="trash"
-              disabled={busy}
-              onClick={() => {
-                if (
-                  !window.confirm(
-                    `Zmazať ${person.name} aj s väzbami na rodinu? Udalosti a médiá ostanú.`,
-                  )
-                ) {
-                  return
-                }
-                void run(
-                  [
-                    { op: 'delete', tab: 'osoby', id: person.id },
-                    ...family.relations
-                      .filter((relation) => relation.a === person.id || relation.b === person.id)
-                      .map(
-                        (relation): Change => ({ op: 'delete', tab: 'vztahy', id: relation.id }),
-                      ),
-                  ],
-                  `${person.name}: zmazaná`,
-                  onClose,
-                )
-              }}
-            >
+            <Btn variant="danger" icon="trash" onClick={() => void remove()}>
               Zmazať
             </Btn>
           ) : null}
           <span className="text-xs text-kr-muted max-sm:hidden">Zmena sa zapíše do histórie</span>
-          <Btn className="ml-auto" onClick={onClose}>
+          <Btn className="ml-auto" onClick={() => void close()}>
             Zrušiť
           </Btn>
-          <Btn variant="primary" disabled={busy || !(row.givenName || row.surname)} onClick={save}>
-            {busy ? 'Ukladám…' : 'Uložiť zmeny'}
+          <Btn variant="primary" disabled={!(row.givenName || row.surname)} onClick={save}>
+            Uložiť zmeny
           </Btn>
         </>
       }
     >
       <div className="flex flex-col gap-4">
-        {error ? <ErrorNote>{error}</ErrorNote> : null}
+        {restore ? <ErrorNote>{restore.error}</ErrorNote> : null}
         <SectionLabel>Meno</SectionLabel>
         <div className="grid grid-cols-2 gap-3">
           <TextInput
@@ -497,27 +549,55 @@ export const relativeLabels: Record<RelativeKind, string> = {
   surodenec: 'Súrodenec',
 }
 
+type RelativeDraft = {
+  kind: RelativeKind
+  mode: 'new' | 'existing'
+  existing: string
+  given: string
+  surname: string
+  sex: 'm' | 'z' | ''
+  born: string
+  otherParent: string
+}
+
 /** Adds a parent, partner, child or sibling to `person`: someone already in the chronicle, or a new person. */
 export const AddRelativeDialog = ({
   person,
   kind: initialKind,
   onClose,
+  restore,
 }: {
   person: Person
   kind: RelativeKind
   onClose: () => void
+  /** Reopened after a failed save. */
+  restore?: Restore<RelativeDraft>
 }) => {
   const family = useFamily()
-  const { busy, error, run } = useSaving()
-  const [kind, setKind] = useState<RelativeKind>(initialKind)
-  const [mode, setMode] = useState<'new' | 'existing'>('new')
-  const [existing, setExisting] = useState('')
-  const [given, setGiven] = useState('')
-  const [surname, setSurname] = useState(kind === 'partner' ? '' : person.row.surname)
-  const [sex, setSex] = useState<'m' | 'z' | ''>('')
-  const [born, setBorn] = useState('')
+  const { saveFrom } = useFamilyContext()
   const partners = partnersOf(family, person.id)
-  const [otherParent, setOtherParent] = useState(partners[0] ?? '')
+  const draft = useDraft<RelativeDraft>(
+    {
+      kind: initialKind,
+      mode: 'new',
+      existing: '',
+      given: '',
+      surname: initialKind === 'partner' ? '' : person.row.surname,
+      sex: '',
+      born: '',
+      otherParent: partners[0] ?? '',
+    },
+    restore?.draft,
+  )
+  const [kind, setKind] = draft.field('kind')
+  const [mode, setMode] = draft.field('mode')
+  const [existing, setExisting] = draft.field('existing')
+  const [given, setGiven] = draft.field('given')
+  const [surname, setSurname] = draft.field('surname')
+  const [sex, setSex] = draft.field('sex')
+  const [born, setBorn] = draft.field('born')
+  const [otherParent, setOtherParent] = draft.field('otherParent')
+  const close = useGuardedClose(draft.isDirty, onClose)
 
   const save = () => {
     const changes: Change[] = []
@@ -578,19 +658,32 @@ export const AddRelativeDialog = ({
     }
     const relativeName =
       mode === 'new' ? [given, surname].join(' ') : (family.people.get(existing)?.name ?? existing)
-    void run(
+    saveFrom(
       changes,
       `${person.name}: pridaný ${relativeLabels[kind].toLowerCase()} ${relativeName}`,
       onClose,
+      (error, closeAgain) => (
+        <AddRelativeDialog
+          person={person}
+          kind={initialKind}
+          onClose={closeAgain}
+          restore={{ draft: draft.value, error }}
+        />
+      ),
     )
   }
 
   const siblingBlocked = kind === 'surodenec' && parentsOf(family, person.id).length === 0
 
   return (
-    <CenterDialog isOpen onClose={onClose} title={`Pridať k osobe ${person.name}`}>
+    <CenterDialog
+      isOpen
+      onClose={close}
+      draft={draft}
+      title={`Pridať k osobe ${person.name}`}
+    >
       <div className="flex flex-col gap-4">
-        {error ? <ErrorNote>{error}</ErrorNote> : null}
+        {restore ? <ErrorNote>{restore.error}</ErrorNote> : null}
         <Segmented
           label="Vzťah"
           value={kind}
@@ -654,13 +747,13 @@ export const AddRelativeDialog = ({
           />
         ) : null}
         <div className="flex justify-end gap-2">
-          <Btn onClick={onClose}>Zrušiť</Btn>
+          <Btn onClick={() => void close()}>Zrušiť</Btn>
           <Btn
             variant="primary"
-            disabled={busy || siblingBlocked || (mode === 'new' ? !given && !surname : !existing)}
+            disabled={siblingBlocked || (mode === 'new' ? !given && !surname : !existing)}
             onClick={save}
           >
-            {busy ? 'Ukladám…' : 'Pridať'}
+            Pridať
           </Btn>
         </div>
       </div>
@@ -670,31 +763,49 @@ export const AddRelativeDialog = ({
 
 // ── Media ────────────────────────────────────────────────────────────────────
 
+type MediaDraft = { row: MediaRow; people: string[]; place: PlaceChoice }
+
 export const MediaEditor = ({
   media,
   initialPeople = [],
   onClose,
+  restore,
 }: {
   media?: Media | null
   initialPeople?: string[]
   onClose: () => void
+  /** Reopened after a failed save. */
+  restore?: Restore<MediaDraft>
 }) => {
   const family = useFamily()
-  const { editPassword } = useFamilyContext()
-  const { busy, error, run } = useSaving()
-  const [row, setRow] = useState<MediaRow>(
-    media?.row ?? blankRow('media', { people: joinIds(initialPeople), type: 'foto' }),
+  const { editPassword, saveFrom } = useFamilyContext()
+  const { confirm } = useFeedback()
+  const startRow =
+    media?.row ?? blankRow('media', { people: joinIds(initialPeople), type: 'foto' })
+  const draft = useDraft<MediaDraft>(
+    {
+      row: startRow,
+      people: media?.people ?? initialPeople,
+      place: { id: startRow.place, created: null },
+    },
+    restore?.draft,
   )
-  const [people, setPeople] = useState<string[]>(media?.people ?? initialPeople)
-  const [place, setPlace] = useState<PlaceChoice>({ id: row.place, created: null })
+  const { row } = draft.value
+  const [people, setPeople] = draft.field('people')
+  const [place, setPlace] = draft.field('place')
   const [check, setCheck] = useState<{
     state: 'idle' | 'checking' | 'ok' | 'error'
     message?: string
   }>({
-    state: media ? 'ok' : 'idle',
+    // A reopened form passed the check before it was saved.
+    state: media || restore ? 'ok' : 'idle',
   })
   const set = (patch: Partial<MediaRow>) =>
-    setRow((current) => ({ ...current, ...patch }) as MediaRow)
+    draft.update(
+      (current) => ({ ...current, row: { ...current.row, ...patch } as MediaRow }),
+      `row:${Object.keys(patch).join(',')}`,
+    )
+  const close = useGuardedClose(draft.isDirty, onClose)
 
   const inspect = async (url: string) => {
     if (!url.trim()) {
@@ -715,11 +826,15 @@ export const MediaEditor = ({
       return
     }
     setCheck({ state: 'ok', message: `${result.name} · rozpoznané ako ${result.kind}` })
-    setRow((current) => ({
+    // What the file says fills in what is still empty - a step of its own.
+    draft.update((current) => ({
       ...current,
-      type: current.type && media ? current.type : result.kind,
-      title: current.title || result.name.replace(/\.[a-z0-9]+$/i, ''),
-      date: current.date || result.date,
+      row: {
+        ...current.row,
+        type: current.row.type && media ? current.row.type : result.kind,
+        title: current.row.title || result.name.replace(/\.[a-z0-9]+$/i, ''),
+        date: current.row.date || result.date,
+      },
     }))
   }
 
@@ -731,7 +846,7 @@ export const MediaEditor = ({
         row.title,
         family.media.map((m) => m.id),
       )
-    void run(
+    saveFrom(
       [
         ...placeChanges(place),
         {
@@ -742,46 +857,58 @@ export const MediaEditor = ({
       ],
       `Médium „${row.title}“ ${media ? 'upravené' : 'pridané'}`,
       onClose,
+      (error, closeAgain) => (
+        <MediaEditor
+          media={media}
+          initialPeople={initialPeople}
+          onClose={closeAgain}
+          restore={{ draft: draft.value, error }}
+        />
+      ),
     )
+  }
+
+  const remove = async () => {
+    if (
+      media &&
+      (await confirm('Odobrať médium z kroniky? Súbor v Drive ostane.', {
+        confirmLabel: 'Odobrať',
+        danger: true,
+      }))
+    ) {
+      saveFrom(
+        [{ op: 'delete', tab: 'media', id: media.id }],
+        `Médium „${media.title}“ odobrané`,
+        onClose,
+      )
+    }
   }
 
   return (
     <Drawer
       isOpen
-      onClose={onClose}
+      onClose={close}
+      draft={draft}
       eyebrow={media ? 'Upraviť médium' : 'Pridať z Google Drive'}
       title={row.title || 'Fotka, nahrávka alebo video'}
       footer={
         <>
           {media ? (
-            <Btn
-              variant="danger"
-              icon="trash"
-              disabled={busy}
-              onClick={() => {
-                if (window.confirm('Odobrať médium z kroniky? Súbor v Drive ostane.')) {
-                  void run(
-                    [{ op: 'delete', tab: 'media', id: media.id }],
-                    `Médium „${media.title}“ odobrané`,
-                    onClose,
-                  )
-                }
-              }}
-            >
+            <Btn variant="danger" icon="trash" onClick={() => void remove()}>
               Odobrať
             </Btn>
           ) : null}
-          <Btn className="ml-auto" onClick={onClose}>
+          <Btn className="ml-auto" onClick={() => void close()}>
             Zrušiť
           </Btn>
-          <Btn variant="primary" disabled={busy || check.state !== 'ok'} onClick={save}>
-            {busy ? 'Ukladám…' : 'Uložiť'}
+          <Btn variant="primary" disabled={check.state !== 'ok'} onClick={save}>
+            Uložiť
           </Btn>
         </>
       }
     >
       <div className="flex flex-col gap-4">
-        {error ? <ErrorNote>{error}</ErrorNote> : null}
+        {restore ? <ErrorNote>{restore.error}</ErrorNote> : null}
         <TextInput
           label="Odkaz na súbor v Google Drive"
           value={row.url}

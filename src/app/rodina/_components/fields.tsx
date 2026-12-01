@@ -324,6 +324,20 @@ export const FuzzyDateField = ({
 }) => {
   const [fromText, setFromText] = useState(formatPartial(value.from))
   const [toText, setToText] = useState(formatPartial(value.to))
+  // The value changed from outside (the form's undo): the text follows - unless
+  // it already says the same, or is a date still being typed.
+  const [seen, setSeen] = useState(value)
+  if (seen !== value) {
+    setSeen(value)
+    if ((parsePartial(fromText) ?? value.from) !== value.from) {
+      setFromText(formatPartial(value.from))
+    }
+    // A hidden „do“ keeps its text, for when „medzi“ comes back.
+    const toShown = value.precision === 'medzi' || Boolean(toLabel)
+    if (toShown && (parsePartial(toText) ?? value.to) !== value.to) {
+      setToText(formatPartial(value.to))
+    }
+  }
   const fromParsed = parsePartial(fromText)
   const toParsed = parsePartial(toText)
   const showTo = value.precision === 'medzi' || Boolean(toLabel)

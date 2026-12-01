@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import { FamilyGate, RodinaHeader } from '@/app/rodina/_components/RodinaHeader'
 import { FamilyProvider } from '@/app/rodina/_lib/FamilyContext'
+import { FeedbackProvider } from '@/app/rodina/_lib/feedback'
 
 // The chronicle's display face; body text stays the site's sans.
 // Self-hosted rather than `next/font/google`: Google sometimes serves Fraunces
@@ -28,10 +29,12 @@ export const metadata: Metadata = {
 // the `rodina-view` password; the data itself is checked again on the server.
 const RodinaLayout = ({ children }: { children: ReactNode }) => (
   <div className={`${fraunces.variable} min-h-full bg-kr-paper text-[15px]/[1.55] text-kr-body`}>
-    <FamilyProvider>
-      <RodinaHeader />
-      <FamilyGate>{children}</FamilyGate>
-    </FamilyProvider>
+    <FeedbackProvider>
+      <FamilyProvider>
+        <RodinaHeader />
+        <FamilyGate>{children}</FamilyGate>
+      </FamilyProvider>
+    </FeedbackProvider>
   </div>
 )
 
