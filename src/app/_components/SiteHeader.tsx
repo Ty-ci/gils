@@ -10,7 +10,9 @@ import { site } from '@/lib/site'
 
 /** Sections with a header of their own: the site's header stays out of their way. */
 export const hasOwnChrome = (pathname: string) =>
-  pathname === '/rodina' || pathname.startsWith('/rodina/')
+  ['/rodina', '/jednotka/alumni'].some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  )
 
 // A deliberately plain bar: the site's name, its pages and who's signed in.
 // The active page is the one in bold.

@@ -1,0 +1,106 @@
+{
+  "alumni": {
+    "note": "Alumni – jeden riadok = jeden človek. ID sa nemení (web podľa neho spája ostatné karty). Vzťah: aktívny / občas / spiaci / nedohľadateľný. Súhlas: áno / nie / čaká. Viditeľnosť: vedenie / alumni.",
+    "columns": [
+      ["id", "ID"],
+      ["nick", "Prezývka"],
+      ["firstName", "Meno"],
+      ["lastName", "Priezvisko"],
+      ["born", "Rok narodenia"],
+      ["city", "Mesto"],
+      ["country", "Krajina"],
+      ["profession", "Profesia"],
+      ["employer", "Zamestnávateľ"],
+      ["skills", "Vie pomôcť s"],
+      ["phone", "Telefón"],
+      ["email", "E-mail"],
+      ["channel", "Kanál"],
+      ["contactNote", "Kedy a ako"],
+      ["status", "Vzťah"],
+      ["consent", "Súhlas"],
+      ["consentDate", "Súhlas dňa"],
+      ["visibility", "Viditeľnosť"],
+      ["note", "Poznámka"]
+    ]
+  },
+  "jednotky": {
+    "note": "Zbor, oddiely a družiny. Typ: zbor / oddiel / družina. Nadradená = ID oddielu (pri družine) alebo zboru. Farba: hex (napr. #2F4A3A) – farba oddielu na webe.",
+    "columns": [
+      ["id", "ID"],
+      ["name", "Názov"],
+      ["kind", "Typ"],
+      ["parent", "Nadradená"],
+      ["from", "Od"],
+      ["to", "Do"],
+      ["color", "Farba"],
+      ["order", "Poradie"]
+    ]
+  },
+  "clenstvo": {
+    "note": "Kto bol kde členom: Osoba = ID z karty alumni, Jednotka = ID družiny alebo oddielu. Od/Do = rok (2003) alebo rok-mesiac (2003-09).",
+    "columns": [
+      ["id", "ID"],
+      ["person", "Osoba"],
+      ["unit", "Jednotka"],
+      ["from", "Od"],
+      ["to", "Do"],
+      ["note", "Poznámka"]
+    ]
+  },
+  "funkcie": {
+    "note": "Kto bol kto. Osoba = ID z karty alumni, alebo len meno/prezývka, ak človek v alumni nie je. Funkcia: vodca zboru, zástupca zboru, vodca oddielu, zástupca oddielu, radca, … Nástupcov web odvodí z poradia.",
+    "columns": [
+      ["id", "ID"],
+      ["person", "Osoba"],
+      ["role", "Funkcia"],
+      ["unit", "Jednotka"],
+      ["from", "Od"],
+      ["to", "Do"],
+      ["note", "Poznámka"]
+    ]
+  },
+  "kruhy": {
+    "note": "Neformálne skupiny, ktoré držia spolu. Typ: družina / vedenie / roveri / záujem / lokalita / iný.",
+    "columns": [
+      ["id", "ID"],
+      ["name", "Názov"],
+      ["kind", "Typ"],
+      ["years", "Roky"],
+      ["description", "Popis"]
+    ]
+  },
+  "kruhy_clenovia": {
+    "note": "Kto patrí do ktorého kruhu. Spojka = áno pri človeku, cez ktorého sa správa do kruhu dostane.",
+    "columns": [
+      ["id", "ID"],
+      ["circle", "Kruh"],
+      ["person", "Osoba"],
+      ["spojka", "Spojka"]
+    ]
+  },
+  "oslovenia": {
+    "note": "Hromadné oslovenia (brigáda, 2 %, stretnutie…). Spojky = ID oslovených spojok oddelené čiarkou. Stav: beží / uzavreté.",
+    "columns": [
+      ["id", "ID"],
+      ["name", "Názov"],
+      ["date", "Dátum"],
+      ["audience", "Publikum"],
+      ["audienceIds", "Publikum (ID)"],
+      ["message", "Správa"],
+      ["spojky", "Spojky"],
+      ["status", "Stav"]
+    ]
+  },
+  "kontakty": {
+    "note": "Denník kontaktov. Stav: napísané / preposlal / odpovedal / príde / nemôže / stretnutie / telefonát. Oslovenie a Cez spojku sú nepovinné ID.",
+    "columns": [
+      ["id", "ID"],
+      ["person", "Osoba"],
+      ["date", "Dátum"],
+      ["state", "Stav"],
+      ["outreach", "Oslovenie"],
+      ["via", "Cez spojku"],
+      ["note", "Poznámka"]
+    ]
+  }
+}

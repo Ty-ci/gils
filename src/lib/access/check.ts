@@ -63,6 +63,10 @@ export const hasAccess = async (key: AccessKey | null, password: unknown): Promi
   if (cleanEnv(process.env.RODINA_DEMO) === '1' && key.startsWith('rodina-')) {
     return password === 'demo'
   }
+  // Demo mode of the alumni CRM (no spreadsheet): the password is `demo`.
+  if (cleanEnv(process.env.ALUMNI_DEMO) === '1' && key.startsWith('alumni-')) {
+    return password === 'demo'
+  }
 
   try {
     const expected = (await loadKeys()).get(key)

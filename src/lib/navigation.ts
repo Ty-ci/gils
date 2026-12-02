@@ -9,6 +9,8 @@ export const accessKeys = [
   'whole-web-view',
   'rodina-view',
   'rodina-edit',
+  'alumni-view',
+  'alumni-edit',
   'whole-web-edit',
 ] as const
 
@@ -30,6 +32,14 @@ export const accessKeyInfo: Record<AccessKey, { label: string; description: stri
   'rodina-edit': {
     label: 'Úpravy kroniky',
     description: 'Zapisuješ a upravuješ rodinnú kroniku.',
+  },
+  'alumni-view': {
+    label: 'Alumni',
+    description: 'Vidíš alumni Jednotky a ich kontakty.',
+  },
+  'alumni-edit': {
+    label: 'Úpravy alumni',
+    description: 'Zapisuješ alumni, kontakty, kruhy a oslovenia.',
   },
   'whole-web-edit': {
     label: 'Úpravy',
@@ -55,6 +65,13 @@ type Route = {
 export const ROUTES: Route[] = [
   { path: '/', label: 'Domov', inNav: true, access: null, edit: 'whole-web-edit' },
   { path: '/rodina', label: 'Rodina', inNav: true, access: 'rodina-view', edit: 'rodina-edit' },
+  {
+    path: '/jednotka/alumni',
+    label: 'Alumni',
+    inNav: true,
+    access: 'alumni-view',
+    edit: 'alumni-edit',
+  },
 ]
 
 /**

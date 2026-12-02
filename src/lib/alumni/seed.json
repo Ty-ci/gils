@@ -1,0 +1,2670 @@
+{
+  "alumni": [
+    {
+      "id": "a-tatko",
+      "nick": "Tatko",
+      "firstName": "Igor",
+      "lastName": "Hlavatý",
+      "born": "1972",
+      "city": "Trnava",
+      "country": "",
+      "profession": "Učiteľ fyziky",
+      "employer": "",
+      "skills": "pedagogika, astronómia",
+      "phone": "+421 910 000 100",
+      "email": "tatko@example.com",
+      "channel": "telefón",
+      "contactNote": "",
+      "status": "",
+      "consent": "áno",
+      "consentDate": "2025-12-20",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-kapor",
+      "nick": "Kapor",
+      "firstName": "Andrej",
+      "lastName": "Novák",
+      "born": "1980",
+      "city": "Bratislava – Nové Mesto",
+      "country": "",
+      "profession": "Účtovník",
+      "employer": "",
+      "skills": "financie, 2 % kampane",
+      "phone": "+421 911 000 107",
+      "email": "kapor@example.com",
+      "channel": "WhatsApp",
+      "contactNote": "",
+      "status": "",
+      "consent": "áno",
+      "consentDate": "2025-12-20",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-sova",
+      "nick": "Sova",
+      "firstName": "Tomáš",
+      "lastName": "Belan",
+      "born": "1984",
+      "city": "Žilina",
+      "country": "",
+      "profession": "Stolár",
+      "employer": "",
+      "skills": "stavby a drevo, dodávka",
+      "phone": "+421 912 000 114",
+      "email": "",
+      "channel": "SMS",
+      "contactNote": "",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-kuko",
+      "nick": "Kuko",
+      "firstName": "Martin",
+      "lastName": "Kováčik",
+      "born": "1986",
+      "city": "Bratislava – Petržalka",
+      "country": "",
+      "profession": "Stavebný inžinier",
+      "employer": "",
+      "skills": "statika, stavebné povolenia, vodičák C, dodávka",
+      "phone": "+421 913 000 121",
+      "email": "kuko@example.com",
+      "channel": "Signal",
+      "contactNote": "večer po 18:00",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": "Najlepšie večer po 18:00."
+    },
+    {
+      "id": "a-mucha",
+      "nick": "Mucha",
+      "firstName": "Katarína",
+      "lastName": "Poláková",
+      "born": "1989",
+      "city": "Bratislava – Rača",
+      "country": "",
+      "profession": "Psychologička",
+      "employer": "",
+      "skills": "mediácia, kurzy",
+      "phone": "+421 914 000 128",
+      "email": "mucha@example.com",
+      "channel": "WhatsApp",
+      "contactNote": "",
+      "status": "",
+      "consent": "áno",
+      "consentDate": "2025-12-20",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-datelinka",
+      "nick": "Ďatelinka",
+      "firstName": "Jana",
+      "lastName": "Hrušovská",
+      "born": "1988",
+      "city": "Košice",
+      "country": "",
+      "profession": "Pediatrička",
+      "employer": "",
+      "skills": "zdravotník, prvá pomoc",
+      "phone": "+421 915 000 135",
+      "email": "datelinka@example.com",
+      "channel": "e-mail",
+      "contactNote": "",
+      "status": "",
+      "consent": "áno",
+      "consentDate": "2025-12-20",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-veverica",
+      "nick": "Veverička",
+      "firstName": "Zuzana",
+      "lastName": "Mináriková",
+      "born": "1992",
+      "city": "Bratislava – Ružinov",
+      "country": "",
+      "profession": "Advokátka",
+      "employer": "",
+      "skills": "právo, GDPR",
+      "phone": "+421 916 000 142",
+      "email": "veverica@example.com",
+      "channel": "WhatsApp",
+      "contactNote": "",
+      "status": "",
+      "consent": "áno",
+      "consentDate": "2025-12-20",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-bobor",
+      "nick": "Bobor",
+      "firstName": "Peter",
+      "lastName": "Lukáč",
+      "born": "1990",
+      "city": "Viedeň",
+      "country": "Rakúsko",
+      "profession": "Backend developer",
+      "employer": "",
+      "skills": "IT a web",
+      "phone": "+421 917 000 149",
+      "email": "bobor@example.com",
+      "channel": "e-mail",
+      "contactNote": "",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-iskra",
+      "nick": "Iskra",
+      "firstName": "Lucia",
+      "lastName": "Vaneková",
+      "born": "1995",
+      "city": "Brno",
+      "country": "Česko",
+      "profession": "Grafička",
+      "employer": "",
+      "skills": "grafika, foto",
+      "phone": "",
+      "email": "iskra@example.com",
+      "channel": "e-mail",
+      "contactNote": "",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-brzda",
+      "nick": "Brzda",
+      "firstName": "Michal",
+      "lastName": "Šimko",
+      "born": "1993",
+      "city": "Bratislava – Karlova Ves",
+      "country": "",
+      "profession": "Hasič",
+      "employer": "",
+      "skills": "zdravotník, lano a výšky",
+      "phone": "+421 919 000 163",
+      "email": "",
+      "channel": "telefón",
+      "contactNote": "",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-fazula",
+      "nick": "Fazuľa",
+      "firstName": "Ondrej",
+      "lastName": "Ďurica",
+      "born": "1997",
+      "city": "Londýn",
+      "country": "Spojené kráľovstvo",
+      "profession": "Dátový analytik",
+      "employer": "",
+      "skills": "dáta",
+      "phone": "",
+      "email": "",
+      "channel": "",
+      "contactNote": "",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": "Posledný kontakt cez Hríbika, údajne sa presťahoval."
+    },
+    {
+      "id": "a-hribik",
+      "nick": "Hríbik",
+      "firstName": "Daniel",
+      "lastName": "Kollár",
+      "born": "1996",
+      "city": "Bratislava – Dúbravka",
+      "country": "",
+      "profession": "Elektrikár",
+      "employer": "",
+      "skills": "elektrina, stavby a drevo",
+      "phone": "+421 921 000 177",
+      "email": "",
+      "channel": "WhatsApp",
+      "contactNote": "",
+      "status": "",
+      "consent": "áno",
+      "consentDate": "2025-12-20",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-zaba",
+      "nick": "Žaba",
+      "firstName": "Juraj",
+      "lastName": "Mlynár",
+      "born": "1989",
+      "city": "Bratislava – Ružinov",
+      "country": "",
+      "profession": "Ortopéd",
+      "employer": "",
+      "skills": "zdravotník",
+      "phone": "+421 922 000 184",
+      "email": "zaba@example.com",
+      "channel": "SMS",
+      "contactNote": "",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-maco",
+      "nick": "Maco",
+      "firstName": "Pavol",
+      "lastName": "Kríž",
+      "born": "1991",
+      "city": "Senec",
+      "country": "",
+      "profession": "Kuchár",
+      "employer": "",
+      "skills": "varenie pre veľké skupiny",
+      "phone": "+421 923 000 191",
+      "email": "",
+      "channel": "telefón",
+      "contactNote": "",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-pyco",
+      "nick": "Pyco",
+      "firstName": "Marek",
+      "lastName": "Hudec",
+      "born": "1995",
+      "city": "Bratislava – Petržalka",
+      "country": "",
+      "profession": "Policajt",
+      "employer": "",
+      "skills": "doprava",
+      "phone": "+421 924 000 198",
+      "email": "",
+      "channel": "SMS",
+      "contactNote": "",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-cip",
+      "nick": "Čip",
+      "firstName": "Rastislav",
+      "lastName": "Bartoš",
+      "born": "1990",
+      "city": "Pezinok",
+      "country": "",
+      "profession": "Vinár",
+      "employer": "",
+      "skills": "priestory, doprava",
+      "phone": "+421 925 000 205",
+      "email": "cip@example.com",
+      "channel": "WhatsApp",
+      "contactNote": "",
+      "status": "",
+      "consent": "áno",
+      "consentDate": "2025-12-20",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-hrom",
+      "nick": "Hrom",
+      "firstName": "Filip",
+      "lastName": "Šebo",
+      "born": "1997",
+      "city": "Bratislava – Vrakuňa",
+      "country": "",
+      "profession": "Automechanik",
+      "employer": "",
+      "skills": "dodávka, opravy áut",
+      "phone": "+421 926 000 212",
+      "email": "",
+      "channel": "WhatsApp",
+      "contactNote": "",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-lucka",
+      "nick": "Lucka",
+      "firstName": "Lucia",
+      "lastName": "Danková",
+      "born": "1978",
+      "city": "Bratislava – Staré Mesto",
+      "country": "",
+      "profession": "Učiteľka",
+      "employer": "",
+      "skills": "pedagogika",
+      "phone": "+421 927 000 219",
+      "email": "lucka@example.com",
+      "channel": "e-mail",
+      "contactNote": "",
+      "status": "",
+      "consent": "áno",
+      "consentDate": "2025-12-20",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-tina",
+      "nick": "Tina",
+      "firstName": "Kristína",
+      "lastName": "Ondrejková",
+      "born": "1986",
+      "city": "Banská Bystrica",
+      "country": "",
+      "profession": "Lesníčka",
+      "employer": "",
+      "skills": "les a príroda, priestory",
+      "phone": "+421 928 000 226",
+      "email": "tina@example.com",
+      "channel": "e-mail",
+      "contactNote": "",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-ema",
+      "nick": "Ema",
+      "firstName": "Emília",
+      "lastName": "Sládková",
+      "born": "1991",
+      "city": "Bratislava – Lamač",
+      "country": "",
+      "profession": "Projektová manažérka",
+      "employer": "",
+      "skills": "granty, financie",
+      "phone": "+421 929 000 233",
+      "email": "ema@example.com",
+      "channel": "e-mail",
+      "contactNote": "",
+      "status": "",
+      "consent": "áno",
+      "consentDate": "2025-12-20",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-koala",
+      "nick": "Koala",
+      "firstName": "Juraj",
+      "lastName": "Tóth",
+      "born": "1990",
+      "city": "Bratislava – Ružinov",
+      "country": "",
+      "profession": "IT manažér",
+      "employer": "",
+      "skills": "IT a web, granty",
+      "phone": "+421 930 000 240",
+      "email": "koala@example.com",
+      "channel": "Signal",
+      "contactNote": "",
+      "status": "",
+      "consent": "áno",
+      "consentDate": "2025-12-20",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-lev",
+      "nick": "Lev",
+      "firstName": "Samuel",
+      "lastName": "Kráľ",
+      "born": "1994",
+      "city": "Praha",
+      "country": "Česko",
+      "profession": "Architekt",
+      "employer": "",
+      "skills": "stavby a drevo, grafika",
+      "phone": "+421 931 000 247",
+      "email": "lev@example.com",
+      "channel": "WhatsApp",
+      "contactNote": "",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-gringo",
+      "nick": "Gringo",
+      "firstName": "Filip",
+      "lastName": "Horák",
+      "born": "1998",
+      "city": "Bratislava – Nové Mesto",
+      "country": "",
+      "profession": "Fotograf",
+      "employer": "",
+      "skills": "foto, video",
+      "phone": "+421 932 000 254",
+      "email": "gringo@example.com",
+      "channel": "Signal",
+      "contactNote": "",
+      "status": "",
+      "consent": "áno",
+      "consentDate": "2025-12-20",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-bylinka",
+      "nick": "Bylinka",
+      "firstName": "Natália",
+      "lastName": "Vrbová",
+      "born": "1993",
+      "city": "Trenčín",
+      "country": "",
+      "profession": "Farmaceutka",
+      "employer": "",
+      "skills": "zdravotník",
+      "phone": "+421 933 000 261",
+      "email": "bylinka@example.com",
+      "channel": "e-mail",
+      "contactNote": "",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-slnko",
+      "nick": "Slnko",
+      "firstName": "Simona",
+      "lastName": "Pekná",
+      "born": "1994",
+      "city": "Bratislava – Petržalka",
+      "country": "",
+      "profession": "Novinárka",
+      "employer": "",
+      "skills": "médiá",
+      "phone": "",
+      "email": "slnko@example.com",
+      "channel": "e-mail",
+      "contactNote": "",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-pampuch",
+      "nick": "Pampúch",
+      "firstName": "Veronika",
+      "lastName": "Hlinková",
+      "born": "1996",
+      "city": "Zvolen",
+      "country": "",
+      "profession": "Veterinárka",
+      "employer": "",
+      "skills": "zvieratá",
+      "phone": "+421 935 000 275",
+      "email": "",
+      "channel": "SMS",
+      "contactNote": "",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-rosa",
+      "nick": "Rosa",
+      "firstName": "Monika",
+      "lastName": "Rosová",
+      "born": "1981",
+      "city": "Bratislava – Rača",
+      "country": "",
+      "profession": "Účtovníčka",
+      "employer": "",
+      "skills": "financie",
+      "phone": "+421 936 000 282",
+      "email": "rosa@example.com",
+      "channel": "telefón",
+      "contactNote": "",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-ufo",
+      "nick": "Ufo",
+      "firstName": "Patrik",
+      "lastName": "Holub",
+      "born": "2000",
+      "city": "Bratislava – Karlova Ves",
+      "country": "",
+      "profession": "Študent medicíny",
+      "employer": "",
+      "skills": "zdravotník",
+      "phone": "+421 937 000 289",
+      "email": "",
+      "channel": "WhatsApp",
+      "contactNote": "",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-kamzik",
+      "nick": "Kamzík",
+      "firstName": "Tomáš",
+      "lastName": "Kamenský",
+      "born": "1996",
+      "city": "Innsbruck",
+      "country": "Rakúsko",
+      "profession": "Horský vodca",
+      "employer": "",
+      "skills": "lano a výšky",
+      "phone": "",
+      "email": "kamzik@example.com",
+      "channel": "e-mail",
+      "contactNote": "",
+      "status": "",
+      "consent": "čaká",
+      "consentDate": "",
+      "visibility": "vedenie",
+      "note": ""
+    },
+    {
+      "id": "a-pipi",
+      "nick": "Pipi",
+      "firstName": "Petra",
+      "lastName": "Ivanová",
+      "born": "1995",
+      "city": "Bratislava – Nové Mesto",
+      "country": "",
+      "profession": "Sociálna pracovníčka",
+      "employer": "",
+      "skills": "mediácia",
+      "phone": "+421 939 000 303",
+      "email": "pipi@example.com",
+      "channel": "Signal",
+      "contactNote": "",
+      "status": "",
+      "consent": "áno",
+      "consentDate": "2025-12-20",
+      "visibility": "vedenie",
+      "note": ""
+    }
+  ],
+  "jednotky": [
+    {
+      "id": "u-zbor",
+      "name": "1. zbor Baden-Powella",
+      "kind": "zbor",
+      "parent": "",
+      "from": "1999",
+      "to": "",
+      "color": "",
+      "order": "0"
+    },
+    {
+      "id": "o-skauti",
+      "name": "1. oddiel skautov Baden-Powella",
+      "kind": "oddiel",
+      "parent": "u-zbor",
+      "from": "1919",
+      "to": "",
+      "color": "#2F4A3A",
+      "order": "1"
+    },
+    {
+      "id": "d-krtkovia",
+      "name": "Krtkovia",
+      "kind": "družina",
+      "parent": "o-skauti",
+      "from": "",
+      "to": "",
+      "color": "",
+      "order": "1.1"
+    },
+    {
+      "id": "d-jezkovia",
+      "name": "Ježkovia",
+      "kind": "družina",
+      "parent": "o-skauti",
+      "from": "",
+      "to": "",
+      "color": "",
+      "order": "1.2"
+    },
+    {
+      "id": "d-jastraby",
+      "name": "Jastraby",
+      "kind": "družina",
+      "parent": "o-skauti",
+      "from": "2006",
+      "to": "",
+      "color": "",
+      "order": "1.3"
+    },
+    {
+      "id": "o-skautky",
+      "name": "11. oddiel skautiek Baktérie",
+      "kind": "oddiel",
+      "parent": "u-zbor",
+      "from": "1990",
+      "to": "",
+      "color": "#B5562A",
+      "order": "2"
+    },
+    {
+      "id": "d-lisky",
+      "name": "Líšky",
+      "kind": "družina",
+      "parent": "o-skautky",
+      "from": "",
+      "to": "",
+      "color": "",
+      "order": "2.1"
+    },
+    {
+      "id": "d-ovce",
+      "name": "Čierne ovce",
+      "kind": "družina",
+      "parent": "o-skautky",
+      "from": "2002",
+      "to": "",
+      "color": "",
+      "order": "2.2"
+    },
+    {
+      "id": "d-lochnessky",
+      "name": "Lochnessky",
+      "kind": "družina",
+      "parent": "o-skautky",
+      "from": "",
+      "to": "",
+      "color": "",
+      "order": "2.3"
+    },
+    {
+      "id": "d-zapalky",
+      "name": "Zápalky",
+      "kind": "družina",
+      "parent": "o-skautky",
+      "from": "",
+      "to": "",
+      "color": "",
+      "order": "2.4"
+    },
+    {
+      "id": "o-roveri",
+      "name": "3. oddiel roverov Bez Záväzkov",
+      "kind": "oddiel",
+      "parent": "u-zbor",
+      "from": "",
+      "to": "",
+      "color": "#3D6A8C",
+      "order": "3"
+    },
+    {
+      "id": "d-raro",
+      "name": "RARO",
+      "kind": "družina",
+      "parent": "o-roveri",
+      "from": "",
+      "to": "",
+      "color": "",
+      "order": "3.1"
+    },
+    {
+      "id": "o-vlcata",
+      "name": "3. svorka vĺčat Dinosaury",
+      "kind": "oddiel",
+      "parent": "u-zbor",
+      "from": "",
+      "to": "",
+      "color": "#8C7A2E",
+      "order": "4"
+    },
+    {
+      "id": "d-netopieri",
+      "name": "Netopieri",
+      "kind": "družina",
+      "parent": "o-vlcata",
+      "from": "",
+      "to": "",
+      "color": "",
+      "order": "4.1"
+    },
+    {
+      "id": "d-tigre",
+      "name": "Tigre",
+      "kind": "družina",
+      "parent": "o-vlcata",
+      "from": "",
+      "to": "",
+      "color": "",
+      "order": "4.2"
+    },
+    {
+      "id": "o-vcielky",
+      "name": "11. oddiel včielok Lienky",
+      "kind": "oddiel",
+      "parent": "u-zbor",
+      "from": "",
+      "to": "",
+      "color": "#6B4C7A",
+      "order": "5"
+    },
+    {
+      "id": "d-meduzy",
+      "name": "Medúzy",
+      "kind": "družina",
+      "parent": "o-vcielky",
+      "from": "",
+      "to": "",
+      "color": "",
+      "order": "5.1"
+    },
+    {
+      "id": "d-husenice",
+      "name": "Húsenice",
+      "kind": "družina",
+      "parent": "o-vcielky",
+      "from": "",
+      "to": "",
+      "color": "",
+      "order": "5.2"
+    }
+  ],
+  "clenstvo": [
+    {
+      "id": "m-1",
+      "person": "a-tatko",
+      "unit": "o-skauti",
+      "from": "1984",
+      "to": "2004",
+      "note": ""
+    },
+    {
+      "id": "m-2",
+      "person": "a-kapor",
+      "unit": "d-jezkovia",
+      "from": "1990",
+      "to": "1995",
+      "note": ""
+    },
+    {
+      "id": "m-3",
+      "person": "a-kapor",
+      "unit": "o-skauti",
+      "from": "1995",
+      "to": "2008",
+      "note": ""
+    },
+    {
+      "id": "m-4",
+      "person": "a-sova",
+      "unit": "d-krtkovia",
+      "from": "1994",
+      "to": "2000",
+      "note": ""
+    },
+    {
+      "id": "m-5",
+      "person": "a-sova",
+      "unit": "d-raro",
+      "from": "2004",
+      "to": "2010",
+      "note": ""
+    },
+    {
+      "id": "m-6",
+      "person": "a-kuko",
+      "unit": "d-krtkovia",
+      "from": "1997",
+      "to": "2003",
+      "note": ""
+    },
+    {
+      "id": "m-7",
+      "person": "a-zaba",
+      "unit": "d-krtkovia",
+      "from": "1999",
+      "to": "2005",
+      "note": ""
+    },
+    {
+      "id": "m-8",
+      "person": "a-bobor",
+      "unit": "d-krtkovia",
+      "from": "2001",
+      "to": "2008",
+      "note": ""
+    },
+    {
+      "id": "m-9",
+      "person": "a-brzda",
+      "unit": "d-krtkovia",
+      "from": "2003",
+      "to": "2006",
+      "note": ""
+    },
+    {
+      "id": "m-10",
+      "person": "a-brzda",
+      "unit": "d-jastraby",
+      "from": "2006",
+      "to": "2011",
+      "note": ""
+    },
+    {
+      "id": "m-11",
+      "person": "a-pyco",
+      "unit": "d-krtkovia",
+      "from": "2004",
+      "to": "2012",
+      "note": ""
+    },
+    {
+      "id": "m-12",
+      "person": "a-kamzik",
+      "unit": "d-krtkovia",
+      "from": "2007",
+      "to": "2016",
+      "note": ""
+    },
+    {
+      "id": "m-13",
+      "person": "a-ufo",
+      "unit": "d-krtkovia",
+      "from": "2010",
+      "to": "2020",
+      "note": ""
+    },
+    {
+      "id": "m-14",
+      "person": "a-maco",
+      "unit": "d-jezkovia",
+      "from": "2000",
+      "to": "2009",
+      "note": ""
+    },
+    {
+      "id": "m-15",
+      "person": "a-koala",
+      "unit": "d-jezkovia",
+      "from": "2001",
+      "to": "2011",
+      "note": ""
+    },
+    {
+      "id": "m-16",
+      "person": "a-koala",
+      "unit": "d-raro",
+      "from": "2009",
+      "to": "2011",
+      "note": ""
+    },
+    {
+      "id": "m-17",
+      "person": "a-hribik",
+      "unit": "d-jezkovia",
+      "from": "2006",
+      "to": "2013",
+      "note": ""
+    },
+    {
+      "id": "m-18",
+      "person": "a-hribik",
+      "unit": "d-raro",
+      "from": "2013",
+      "to": "2018",
+      "note": ""
+    },
+    {
+      "id": "m-19",
+      "person": "a-gringo",
+      "unit": "d-jezkovia",
+      "from": "2008",
+      "to": "2016",
+      "note": ""
+    },
+    {
+      "id": "m-20",
+      "person": "a-gringo",
+      "unit": "d-raro",
+      "from": "2016",
+      "to": "2020",
+      "note": ""
+    },
+    {
+      "id": "m-21",
+      "person": "a-cip",
+      "unit": "d-jastraby",
+      "from": "2006",
+      "to": "2009",
+      "note": ""
+    },
+    {
+      "id": "m-22",
+      "person": "a-hrom",
+      "unit": "d-jastraby",
+      "from": "2008",
+      "to": "2015",
+      "note": ""
+    },
+    {
+      "id": "m-23",
+      "person": "a-lev",
+      "unit": "d-jastraby",
+      "from": "2006",
+      "to": "2012",
+      "note": ""
+    },
+    {
+      "id": "m-24",
+      "person": "a-fazula",
+      "unit": "d-jastraby",
+      "from": "2008",
+      "to": "2012",
+      "note": ""
+    },
+    {
+      "id": "m-25",
+      "person": "a-fazula",
+      "unit": "d-raro",
+      "from": "2012",
+      "to": "2019",
+      "note": ""
+    },
+    {
+      "id": "m-26",
+      "person": "a-lucka",
+      "unit": "o-skautky",
+      "from": "1988",
+      "to": "2007",
+      "note": ""
+    },
+    {
+      "id": "m-27",
+      "person": "a-rosa",
+      "unit": "d-lisky",
+      "from": "1993",
+      "to": "2003",
+      "note": ""
+    },
+    {
+      "id": "m-28",
+      "person": "a-datelinka",
+      "unit": "d-lisky",
+      "from": "1997",
+      "to": "2006",
+      "note": ""
+    },
+    {
+      "id": "m-29",
+      "person": "a-mucha",
+      "unit": "d-meduzy",
+      "from": "1996",
+      "to": "2001",
+      "note": ""
+    },
+    {
+      "id": "m-30",
+      "person": "a-mucha",
+      "unit": "d-lisky",
+      "from": "2001",
+      "to": "2006",
+      "note": ""
+    },
+    {
+      "id": "m-31",
+      "person": "a-ema",
+      "unit": "d-lisky",
+      "from": "2002",
+      "to": "2010",
+      "note": ""
+    },
+    {
+      "id": "m-32",
+      "person": "a-bylinka",
+      "unit": "d-lisky",
+      "from": "2004",
+      "to": "2016",
+      "note": ""
+    },
+    {
+      "id": "m-33",
+      "person": "a-slnko",
+      "unit": "d-lisky",
+      "from": "2005",
+      "to": "2014",
+      "note": ""
+    },
+    {
+      "id": "m-34",
+      "person": "a-tina",
+      "unit": "d-ovce",
+      "from": "1999",
+      "to": "2008",
+      "note": ""
+    },
+    {
+      "id": "m-35",
+      "person": "a-veverica",
+      "unit": "d-ovce",
+      "from": "2002",
+      "to": "2010",
+      "note": ""
+    },
+    {
+      "id": "m-36",
+      "person": "a-iskra",
+      "unit": "d-ovce",
+      "from": "2005",
+      "to": "2011",
+      "note": ""
+    },
+    {
+      "id": "m-37",
+      "person": "a-pampuch",
+      "unit": "d-ovce",
+      "from": "2006",
+      "to": "2015",
+      "note": ""
+    },
+    {
+      "id": "m-38",
+      "person": "a-pipi",
+      "unit": "d-zapalky",
+      "from": "2006",
+      "to": "2014",
+      "note": ""
+    }
+  ],
+  "funkcie": [
+    {
+      "id": "f-1",
+      "person": "a-tatko",
+      "role": "vodca zboru",
+      "unit": "u-zbor",
+      "from": "1999",
+      "to": "2004",
+      "note": ""
+    },
+    {
+      "id": "f-2",
+      "person": "a-kapor",
+      "role": "vodca zboru",
+      "unit": "u-zbor",
+      "from": "2004",
+      "to": "2008",
+      "note": ""
+    },
+    {
+      "id": "f-3",
+      "person": "a-kuko",
+      "role": "vodca zboru",
+      "unit": "u-zbor",
+      "from": "2008",
+      "to": "2011",
+      "note": ""
+    },
+    {
+      "id": "f-4",
+      "person": "a-mucha",
+      "role": "vodca zboru",
+      "unit": "u-zbor",
+      "from": "2011",
+      "to": "2016",
+      "note": ""
+    },
+    {
+      "id": "f-5",
+      "person": "a-koala",
+      "role": "vodca zboru",
+      "unit": "u-zbor",
+      "from": "2016",
+      "to": "2021",
+      "note": ""
+    },
+    {
+      "id": "f-6",
+      "person": "a-pipi",
+      "role": "vodca zboru",
+      "unit": "u-zbor",
+      "from": "2021",
+      "to": "2024",
+      "note": ""
+    },
+    {
+      "id": "f-7",
+      "person": "súčasné vedenie",
+      "role": "vodca zboru",
+      "unit": "u-zbor",
+      "from": "2024",
+      "to": "",
+      "note": ""
+    },
+    {
+      "id": "f-8",
+      "person": "a-kapor",
+      "role": "zástupca zboru",
+      "unit": "u-zbor",
+      "from": "1999",
+      "to": "2004",
+      "note": ""
+    },
+    {
+      "id": "f-9",
+      "person": "a-datelinka",
+      "role": "zástupca zboru",
+      "unit": "u-zbor",
+      "from": "2004",
+      "to": "2008",
+      "note": ""
+    },
+    {
+      "id": "f-10",
+      "person": "a-mucha",
+      "role": "zástupca zboru",
+      "unit": "u-zbor",
+      "from": "2008",
+      "to": "2011",
+      "note": ""
+    },
+    {
+      "id": "f-11",
+      "person": "a-koala",
+      "role": "zástupca zboru",
+      "unit": "u-zbor",
+      "from": "2011",
+      "to": "2016",
+      "note": ""
+    },
+    {
+      "id": "f-12",
+      "person": "a-iskra",
+      "role": "zástupca zboru",
+      "unit": "u-zbor",
+      "from": "2016",
+      "to": "2019",
+      "note": ""
+    },
+    {
+      "id": "f-13",
+      "person": "a-lev",
+      "role": "zástupca zboru",
+      "unit": "u-zbor",
+      "from": "2019",
+      "to": "2024",
+      "note": ""
+    },
+    {
+      "id": "f-14",
+      "person": "súčasné vedenie",
+      "role": "zástupca zboru",
+      "unit": "u-zbor",
+      "from": "2024",
+      "to": "",
+      "note": ""
+    },
+    {
+      "id": "f-15",
+      "person": "a-tatko",
+      "role": "vodca oddielu",
+      "unit": "o-skauti",
+      "from": "1992",
+      "to": "1999",
+      "note": ""
+    },
+    {
+      "id": "f-16",
+      "person": "a-kapor",
+      "role": "vodca oddielu",
+      "unit": "o-skauti",
+      "from": "1999",
+      "to": "2003",
+      "note": ""
+    },
+    {
+      "id": "f-17",
+      "person": "a-kuko",
+      "role": "vodca oddielu",
+      "unit": "o-skauti",
+      "from": "2003",
+      "to": "2008",
+      "note": ""
+    },
+    {
+      "id": "f-18",
+      "person": "a-brzda",
+      "role": "vodca oddielu",
+      "unit": "o-skauti",
+      "from": "2008",
+      "to": "2012",
+      "note": ""
+    },
+    {
+      "id": "f-19",
+      "person": "a-lev",
+      "role": "vodca oddielu",
+      "unit": "o-skauti",
+      "from": "2012",
+      "to": "2017",
+      "note": ""
+    },
+    {
+      "id": "f-20",
+      "person": "a-gringo",
+      "role": "vodca oddielu",
+      "unit": "o-skauti",
+      "from": "2017",
+      "to": "2022",
+      "note": ""
+    },
+    {
+      "id": "f-21",
+      "person": "súčasné vedenie",
+      "role": "vodca oddielu",
+      "unit": "o-skauti",
+      "from": "2022",
+      "to": "",
+      "note": ""
+    },
+    {
+      "id": "f-22",
+      "person": "a-sova",
+      "role": "radca",
+      "unit": "d-krtkovia",
+      "from": "1997",
+      "to": "2000",
+      "note": ""
+    },
+    {
+      "id": "f-23",
+      "person": "a-kuko",
+      "role": "radca",
+      "unit": "d-krtkovia",
+      "from": "2000",
+      "to": "2003",
+      "note": ""
+    },
+    {
+      "id": "f-24",
+      "person": "a-zaba",
+      "role": "radca",
+      "unit": "d-krtkovia",
+      "from": "2003",
+      "to": "2005",
+      "note": ""
+    },
+    {
+      "id": "f-25",
+      "person": "a-bobor",
+      "role": "radca",
+      "unit": "d-krtkovia",
+      "from": "2005",
+      "to": "2008",
+      "note": ""
+    },
+    {
+      "id": "f-26",
+      "person": "a-pyco",
+      "role": "radca",
+      "unit": "d-krtkovia",
+      "from": "2008",
+      "to": "2012",
+      "note": ""
+    },
+    {
+      "id": "f-27",
+      "person": "a-kamzik",
+      "role": "radca",
+      "unit": "d-krtkovia",
+      "from": "2012",
+      "to": "2016",
+      "note": ""
+    },
+    {
+      "id": "f-28",
+      "person": "a-ufo",
+      "role": "radca",
+      "unit": "d-krtkovia",
+      "from": "2016",
+      "to": "2020",
+      "note": ""
+    },
+    {
+      "id": "f-29",
+      "person": "súčasné vedenie",
+      "role": "radca",
+      "unit": "d-krtkovia",
+      "from": "2020",
+      "to": "",
+      "note": ""
+    },
+    {
+      "id": "f-30",
+      "person": "a-sova",
+      "role": "radca",
+      "unit": "d-jezkovia",
+      "from": "2000",
+      "to": "2004",
+      "note": ""
+    },
+    {
+      "id": "f-31",
+      "person": "a-maco",
+      "role": "radca",
+      "unit": "d-jezkovia",
+      "from": "2004",
+      "to": "2009",
+      "note": ""
+    },
+    {
+      "id": "f-32",
+      "person": "a-koala",
+      "role": "radca",
+      "unit": "d-jezkovia",
+      "from": "2009",
+      "to": "2011",
+      "note": ""
+    },
+    {
+      "id": "f-33",
+      "person": "a-hribik",
+      "role": "radca",
+      "unit": "d-jezkovia",
+      "from": "2011",
+      "to": "2013",
+      "note": ""
+    },
+    {
+      "id": "f-34",
+      "person": "a-gringo",
+      "role": "radca",
+      "unit": "d-jezkovia",
+      "from": "2013",
+      "to": "2016",
+      "note": ""
+    },
+    {
+      "id": "f-35",
+      "person": "Bzuk",
+      "role": "radca",
+      "unit": "d-jezkovia",
+      "from": "2016",
+      "to": "2021",
+      "note": ""
+    },
+    {
+      "id": "f-36",
+      "person": "súčasné vedenie",
+      "role": "radca",
+      "unit": "d-jezkovia",
+      "from": "2021",
+      "to": "",
+      "note": ""
+    },
+    {
+      "id": "f-37",
+      "person": "a-cip",
+      "role": "radca",
+      "unit": "d-jastraby",
+      "from": "2006",
+      "to": "2009",
+      "note": ""
+    },
+    {
+      "id": "f-38",
+      "person": "a-brzda",
+      "role": "radca",
+      "unit": "d-jastraby",
+      "from": "2009",
+      "to": "2011",
+      "note": ""
+    },
+    {
+      "id": "f-39",
+      "person": "a-hrom",
+      "role": "radca",
+      "unit": "d-jastraby",
+      "from": "2011",
+      "to": "2015",
+      "note": ""
+    },
+    {
+      "id": "f-40",
+      "person": "Orech",
+      "role": "radca",
+      "unit": "d-jastraby",
+      "from": "2015",
+      "to": "2019",
+      "note": ""
+    },
+    {
+      "id": "f-41",
+      "person": "Vrabec",
+      "role": "radca",
+      "unit": "d-jastraby",
+      "from": "2019",
+      "to": "2024",
+      "note": ""
+    },
+    {
+      "id": "f-42",
+      "person": "súčasné vedenie",
+      "role": "radca",
+      "unit": "d-jastraby",
+      "from": "2024",
+      "to": "",
+      "note": ""
+    },
+    {
+      "id": "f-43",
+      "person": "a-lucka",
+      "role": "vodkyňa oddielu",
+      "unit": "o-skautky",
+      "from": "1999",
+      "to": "2007",
+      "note": ""
+    },
+    {
+      "id": "f-44",
+      "person": "a-datelinka",
+      "role": "vodkyňa oddielu",
+      "unit": "o-skautky",
+      "from": "2007",
+      "to": "2011",
+      "note": ""
+    },
+    {
+      "id": "f-45",
+      "person": "a-iskra",
+      "role": "vodkyňa oddielu",
+      "unit": "o-skautky",
+      "from": "2011",
+      "to": "2014",
+      "note": ""
+    },
+    {
+      "id": "f-46",
+      "person": "a-bylinka",
+      "role": "vodkyňa oddielu",
+      "unit": "o-skautky",
+      "from": "2014",
+      "to": "2016",
+      "note": ""
+    },
+    {
+      "id": "f-47",
+      "person": "a-iskra",
+      "role": "vodkyňa oddielu",
+      "unit": "o-skautky",
+      "from": "2016",
+      "to": "2019",
+      "note": ""
+    },
+    {
+      "id": "f-48",
+      "person": "Kvietok",
+      "role": "vodkyňa oddielu",
+      "unit": "o-skautky",
+      "from": "2019",
+      "to": "2023",
+      "note": ""
+    },
+    {
+      "id": "f-49",
+      "person": "súčasné vedenie",
+      "role": "vodkyňa oddielu",
+      "unit": "o-skautky",
+      "from": "2023",
+      "to": "",
+      "note": ""
+    },
+    {
+      "id": "f-50",
+      "person": "a-rosa",
+      "role": "radkyňa",
+      "unit": "d-lisky",
+      "from": "1999",
+      "to": "2003",
+      "note": ""
+    },
+    {
+      "id": "f-51",
+      "person": "a-datelinka",
+      "role": "radkyňa",
+      "unit": "d-lisky",
+      "from": "2003",
+      "to": "2006",
+      "note": ""
+    },
+    {
+      "id": "f-52",
+      "person": "a-ema",
+      "role": "radkyňa",
+      "unit": "d-lisky",
+      "from": "2006",
+      "to": "2010",
+      "note": ""
+    },
+    {
+      "id": "f-53",
+      "person": "a-slnko",
+      "role": "radkyňa",
+      "unit": "d-lisky",
+      "from": "2010",
+      "to": "2014",
+      "note": ""
+    },
+    {
+      "id": "f-54",
+      "person": "Malina",
+      "role": "radkyňa",
+      "unit": "d-lisky",
+      "from": "2014",
+      "to": "2019",
+      "note": ""
+    },
+    {
+      "id": "f-55",
+      "person": "Lata",
+      "role": "radkyňa",
+      "unit": "d-lisky",
+      "from": "2019",
+      "to": "2023",
+      "note": ""
+    },
+    {
+      "id": "f-56",
+      "person": "súčasné vedenie",
+      "role": "radkyňa",
+      "unit": "d-lisky",
+      "from": "2023",
+      "to": "",
+      "note": ""
+    },
+    {
+      "id": "f-57",
+      "person": "a-tina",
+      "role": "radkyňa",
+      "unit": "d-ovce",
+      "from": "2002",
+      "to": "2008",
+      "note": ""
+    },
+    {
+      "id": "f-58",
+      "person": "a-veverica",
+      "role": "radkyňa",
+      "unit": "d-ovce",
+      "from": "2008",
+      "to": "2010",
+      "note": ""
+    },
+    {
+      "id": "f-59",
+      "person": "a-pampuch",
+      "role": "radkyňa",
+      "unit": "d-ovce",
+      "from": "2010",
+      "to": "2015",
+      "note": ""
+    },
+    {
+      "id": "f-60",
+      "person": "Mrkva",
+      "role": "radkyňa",
+      "unit": "d-ovce",
+      "from": "2015",
+      "to": "2020",
+      "note": ""
+    },
+    {
+      "id": "f-61",
+      "person": "Kiwi",
+      "role": "radkyňa",
+      "unit": "d-ovce",
+      "from": "2020",
+      "to": "2024",
+      "note": ""
+    },
+    {
+      "id": "f-62",
+      "person": "súčasné vedenie",
+      "role": "radkyňa",
+      "unit": "d-ovce",
+      "from": "2024",
+      "to": "",
+      "note": ""
+    },
+    {
+      "id": "f-63",
+      "person": "a-sova",
+      "role": "vodca oddielu",
+      "unit": "o-roveri",
+      "from": "2004",
+      "to": "2009",
+      "note": ""
+    },
+    {
+      "id": "f-64",
+      "person": "a-koala",
+      "role": "vodca oddielu",
+      "unit": "o-roveri",
+      "from": "2009",
+      "to": "2011",
+      "note": ""
+    },
+    {
+      "id": "f-65",
+      "person": "a-hribik",
+      "role": "vodca oddielu",
+      "unit": "o-roveri",
+      "from": "2012",
+      "to": "2018",
+      "note": ""
+    },
+    {
+      "id": "f-66",
+      "person": "a-gringo",
+      "role": "vodca oddielu",
+      "unit": "o-roveri",
+      "from": "2018",
+      "to": "2020",
+      "note": ""
+    },
+    {
+      "id": "f-67",
+      "person": "súčasné vedenie",
+      "role": "vodca oddielu",
+      "unit": "o-roveri",
+      "from": "2020",
+      "to": "",
+      "note": ""
+    },
+    {
+      "id": "f-68",
+      "person": "a-mucha",
+      "role": "vodkyňa oddielu",
+      "unit": "o-vcielky",
+      "from": "2003",
+      "to": "2008",
+      "note": ""
+    },
+    {
+      "id": "f-69",
+      "person": "Ruža",
+      "role": "vodkyňa oddielu",
+      "unit": "o-vcielky",
+      "from": "2008",
+      "to": "2014",
+      "note": ""
+    },
+    {
+      "id": "f-70",
+      "person": "a-pipi",
+      "role": "vodkyňa oddielu",
+      "unit": "o-vcielky",
+      "from": "2014",
+      "to": "2021",
+      "note": ""
+    },
+    {
+      "id": "f-71",
+      "person": "súčasné vedenie",
+      "role": "vodkyňa oddielu",
+      "unit": "o-vcielky",
+      "from": "2021",
+      "to": "",
+      "note": ""
+    }
+  ],
+  "kruhy": [
+    {
+      "id": "k-krtkovia",
+      "name": "Krtkovia '97–'03",
+      "kind": "družina",
+      "years": "1997 – 2003",
+      "description": "Družinová generácia Kuka a Sovu."
+    },
+    {
+      "id": "k-vodcovia2000",
+      "name": "Vodcovia 2000s",
+      "kind": "vedenie",
+      "years": "2000 – 2011",
+      "description": "Vedenie zboru a oddielov v rokoch 2000 – 2011."
+    },
+    {
+      "id": "k-vodcovia90",
+      "name": "Vodcovia 90s",
+      "kind": "vedenie",
+      "years": "1990 – 2000",
+      "description": "Tí, čo zakladali zbor."
+    },
+    {
+      "id": "k-lisky",
+      "name": "Líšky '99–'06",
+      "kind": "družina",
+      "years": "1999 – 2006",
+      "description": ""
+    },
+    {
+      "id": "k-ovce",
+      "name": "Čierne ovce",
+      "kind": "družina",
+      "years": "2002 – 2010",
+      "description": ""
+    },
+    {
+      "id": "k-vodkyne2010",
+      "name": "Vodkyne 2010s",
+      "kind": "vedenie",
+      "years": "2010 – 2020",
+      "description": ""
+    },
+    {
+      "id": "k-raro",
+      "name": "Roveri RARO",
+      "kind": "roveri",
+      "years": "2005 – 2018",
+      "description": "Roverská partia, dodnes chodí spolu na vodu."
+    },
+    {
+      "id": "k-jastraby",
+      "name": "Jastraby '06–'15",
+      "kind": "družina",
+      "years": "2006 – 2015",
+      "description": ""
+    },
+    {
+      "id": "k-stavbari",
+      "name": "Stavbári tábora",
+      "kind": "záujem",
+      "years": "",
+      "description": "Stavajú podsady, kuchyňu a latríny na tábore."
+    },
+    {
+      "id": "k-zahranicie",
+      "name": "V zahraničí",
+      "kind": "lokalita",
+      "years": "",
+      "description": "Alumni, ktorí žijú mimo Slovenska."
+    },
+    {
+      "id": "k-zdravotnici",
+      "name": "Zdravotníci",
+      "kind": "záujem",
+      "years": "",
+      "description": "Lekári a záchranári, ktorí vedia pomôcť na tábore."
+    }
+  ],
+  "kruhy_clenovia": [
+    {
+      "id": "k-krtkovia:a-kuko",
+      "circle": "k-krtkovia",
+      "person": "a-kuko",
+      "spojka": "áno"
+    },
+    {
+      "id": "k-krtkovia:a-sova",
+      "circle": "k-krtkovia",
+      "person": "a-sova",
+      "spojka": ""
+    },
+    {
+      "id": "k-krtkovia:a-zaba",
+      "circle": "k-krtkovia",
+      "person": "a-zaba",
+      "spojka": ""
+    },
+    {
+      "id": "k-krtkovia:a-bobor",
+      "circle": "k-krtkovia",
+      "person": "a-bobor",
+      "spojka": ""
+    },
+    {
+      "id": "k-krtkovia:a-brzda",
+      "circle": "k-krtkovia",
+      "person": "a-brzda",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodcovia2000:a-kapor",
+      "circle": "k-vodcovia2000",
+      "person": "a-kapor",
+      "spojka": "áno"
+    },
+    {
+      "id": "k-vodcovia2000:a-kuko",
+      "circle": "k-vodcovia2000",
+      "person": "a-kuko",
+      "spojka": "áno"
+    },
+    {
+      "id": "k-vodcovia2000:a-datelinka",
+      "circle": "k-vodcovia2000",
+      "person": "a-datelinka",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodcovia2000:a-mucha",
+      "circle": "k-vodcovia2000",
+      "person": "a-mucha",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodcovia2000:a-lucka",
+      "circle": "k-vodcovia2000",
+      "person": "a-lucka",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodcovia2000:a-sova",
+      "circle": "k-vodcovia2000",
+      "person": "a-sova",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodcovia2000:a-maco",
+      "circle": "k-vodcovia2000",
+      "person": "a-maco",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodcovia2000:a-brzda",
+      "circle": "k-vodcovia2000",
+      "person": "a-brzda",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodcovia2000:a-tina",
+      "circle": "k-vodcovia2000",
+      "person": "a-tina",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodcovia2000:a-ema",
+      "circle": "k-vodcovia2000",
+      "person": "a-ema",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodcovia2000:a-koala",
+      "circle": "k-vodcovia2000",
+      "person": "a-koala",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodcovia2000:a-cip",
+      "circle": "k-vodcovia2000",
+      "person": "a-cip",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodcovia90:a-tatko",
+      "circle": "k-vodcovia90",
+      "person": "a-tatko",
+      "spojka": "áno"
+    },
+    {
+      "id": "k-vodcovia90:a-kapor",
+      "circle": "k-vodcovia90",
+      "person": "a-kapor",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodcovia90:a-lucka",
+      "circle": "k-vodcovia90",
+      "person": "a-lucka",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodcovia90:a-rosa",
+      "circle": "k-vodcovia90",
+      "person": "a-rosa",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodcovia90:a-sova",
+      "circle": "k-vodcovia90",
+      "person": "a-sova",
+      "spojka": ""
+    },
+    {
+      "id": "k-lisky:a-datelinka",
+      "circle": "k-lisky",
+      "person": "a-datelinka",
+      "spojka": "áno"
+    },
+    {
+      "id": "k-lisky:a-rosa",
+      "circle": "k-lisky",
+      "person": "a-rosa",
+      "spojka": ""
+    },
+    {
+      "id": "k-lisky:a-ema",
+      "circle": "k-lisky",
+      "person": "a-ema",
+      "spojka": ""
+    },
+    {
+      "id": "k-lisky:a-mucha",
+      "circle": "k-lisky",
+      "person": "a-mucha",
+      "spojka": ""
+    },
+    {
+      "id": "k-lisky:a-slnko",
+      "circle": "k-lisky",
+      "person": "a-slnko",
+      "spojka": ""
+    },
+    {
+      "id": "k-lisky:a-bylinka",
+      "circle": "k-lisky",
+      "person": "a-bylinka",
+      "spojka": ""
+    },
+    {
+      "id": "k-ovce:a-mucha",
+      "circle": "k-ovce",
+      "person": "a-mucha",
+      "spojka": "áno"
+    },
+    {
+      "id": "k-ovce:a-veverica",
+      "circle": "k-ovce",
+      "person": "a-veverica",
+      "spojka": "áno"
+    },
+    {
+      "id": "k-ovce:a-tina",
+      "circle": "k-ovce",
+      "person": "a-tina",
+      "spojka": ""
+    },
+    {
+      "id": "k-ovce:a-iskra",
+      "circle": "k-ovce",
+      "person": "a-iskra",
+      "spojka": ""
+    },
+    {
+      "id": "k-ovce:a-pampuch",
+      "circle": "k-ovce",
+      "person": "a-pampuch",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodkyne2010:a-mucha",
+      "circle": "k-vodkyne2010",
+      "person": "a-mucha",
+      "spojka": "áno"
+    },
+    {
+      "id": "k-vodkyne2010:a-iskra",
+      "circle": "k-vodkyne2010",
+      "person": "a-iskra",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodkyne2010:a-bylinka",
+      "circle": "k-vodkyne2010",
+      "person": "a-bylinka",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodkyne2010:a-slnko",
+      "circle": "k-vodkyne2010",
+      "person": "a-slnko",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodkyne2010:a-pampuch",
+      "circle": "k-vodkyne2010",
+      "person": "a-pampuch",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodkyne2010:a-pipi",
+      "circle": "k-vodkyne2010",
+      "person": "a-pipi",
+      "spojka": ""
+    },
+    {
+      "id": "k-vodkyne2010:a-ema",
+      "circle": "k-vodkyne2010",
+      "person": "a-ema",
+      "spojka": ""
+    },
+    {
+      "id": "k-raro:a-hribik",
+      "circle": "k-raro",
+      "person": "a-hribik",
+      "spojka": ""
+    },
+    {
+      "id": "k-raro:a-gringo",
+      "circle": "k-raro",
+      "person": "a-gringo",
+      "spojka": ""
+    },
+    {
+      "id": "k-raro:a-fazula",
+      "circle": "k-raro",
+      "person": "a-fazula",
+      "spojka": ""
+    },
+    {
+      "id": "k-raro:a-hrom",
+      "circle": "k-raro",
+      "person": "a-hrom",
+      "spojka": ""
+    },
+    {
+      "id": "k-raro:a-lev",
+      "circle": "k-raro",
+      "person": "a-lev",
+      "spojka": ""
+    },
+    {
+      "id": "k-raro:a-ufo",
+      "circle": "k-raro",
+      "person": "a-ufo",
+      "spojka": ""
+    },
+    {
+      "id": "k-raro:a-koala",
+      "circle": "k-raro",
+      "person": "a-koala",
+      "spojka": ""
+    },
+    {
+      "id": "k-jastraby:a-hrom",
+      "circle": "k-jastraby",
+      "person": "a-hrom",
+      "spojka": "áno"
+    },
+    {
+      "id": "k-jastraby:a-brzda",
+      "circle": "k-jastraby",
+      "person": "a-brzda",
+      "spojka": ""
+    },
+    {
+      "id": "k-jastraby:a-cip",
+      "circle": "k-jastraby",
+      "person": "a-cip",
+      "spojka": ""
+    },
+    {
+      "id": "k-jastraby:a-lev",
+      "circle": "k-jastraby",
+      "person": "a-lev",
+      "spojka": ""
+    },
+    {
+      "id": "k-jastraby:a-fazula",
+      "circle": "k-jastraby",
+      "person": "a-fazula",
+      "spojka": ""
+    },
+    {
+      "id": "k-stavbari:a-sova",
+      "circle": "k-stavbari",
+      "person": "a-sova",
+      "spojka": "áno"
+    },
+    {
+      "id": "k-stavbari:a-kuko",
+      "circle": "k-stavbari",
+      "person": "a-kuko",
+      "spojka": ""
+    },
+    {
+      "id": "k-stavbari:a-hribik",
+      "circle": "k-stavbari",
+      "person": "a-hribik",
+      "spojka": ""
+    },
+    {
+      "id": "k-stavbari:a-lev",
+      "circle": "k-stavbari",
+      "person": "a-lev",
+      "spojka": ""
+    },
+    {
+      "id": "k-stavbari:a-hrom",
+      "circle": "k-stavbari",
+      "person": "a-hrom",
+      "spojka": ""
+    },
+    {
+      "id": "k-stavbari:a-cip",
+      "circle": "k-stavbari",
+      "person": "a-cip",
+      "spojka": ""
+    },
+    {
+      "id": "k-zahranicie:a-bobor",
+      "circle": "k-zahranicie",
+      "person": "a-bobor",
+      "spojka": "áno"
+    },
+    {
+      "id": "k-zahranicie:a-iskra",
+      "circle": "k-zahranicie",
+      "person": "a-iskra",
+      "spojka": ""
+    },
+    {
+      "id": "k-zahranicie:a-fazula",
+      "circle": "k-zahranicie",
+      "person": "a-fazula",
+      "spojka": ""
+    },
+    {
+      "id": "k-zahranicie:a-lev",
+      "circle": "k-zahranicie",
+      "person": "a-lev",
+      "spojka": ""
+    },
+    {
+      "id": "k-zahranicie:a-kamzik",
+      "circle": "k-zahranicie",
+      "person": "a-kamzik",
+      "spojka": ""
+    },
+    {
+      "id": "k-zdravotnici:a-datelinka",
+      "circle": "k-zdravotnici",
+      "person": "a-datelinka",
+      "spojka": "áno"
+    },
+    {
+      "id": "k-zdravotnici:a-zaba",
+      "circle": "k-zdravotnici",
+      "person": "a-zaba",
+      "spojka": ""
+    },
+    {
+      "id": "k-zdravotnici:a-brzda",
+      "circle": "k-zdravotnici",
+      "person": "a-brzda",
+      "spojka": ""
+    },
+    {
+      "id": "k-zdravotnici:a-bylinka",
+      "circle": "k-zdravotnici",
+      "person": "a-bylinka",
+      "spojka": ""
+    },
+    {
+      "id": "k-zdravotnici:a-ufo",
+      "circle": "k-zdravotnici",
+      "person": "a-ufo",
+      "spojka": ""
+    }
+  ],
+  "oslovenia": [
+    {
+      "id": "o-2pct-2026",
+      "name": "2 % z daní 2026",
+      "date": "2026-03-02",
+      "audience": "všetci s kontaktom",
+      "message": "Ahoj {prezývka}! Aj tento rok prosíme o 2 % pre Jednotku. Pošleš to prosím ďalej {kruh}? Tlačivo je na prvyzbor.sk. Vďaka!",
+      "spojky": "a-kapor, a-kuko, a-mucha, a-datelinka",
+      "status": "uzavreté"
+    },
+    {
+      "id": "o-brigada-2027",
+      "name": "Brigáda: nová podsada na tábor 2027",
+      "date": "2026-11-28",
+      "audience": "všetci s kontaktom",
+      "message": "Ahoj {prezývka}! V sobotu 17. 4. staviame novú podsadu na tábor. Pošleš to prosím ďalej {kruh}? Kto príde, nech sa ozve Kukovi. Vďaka, vedenie Jednotky",
+      "spojky": "a-kapor, a-kuko, a-mucha, a-hribik, a-datelinka, a-hrom",
+      "status": "beží"
+    }
+  ],
+  "kontakty": [
+    {
+      "id": "c-1",
+      "person": "a-kapor",
+      "date": "2026-03-02",
+      "state": "napísané",
+      "outreach": "o-2pct-2026",
+      "via": "",
+      "note": ""
+    },
+    {
+      "id": "c-2",
+      "person": "a-kapor",
+      "date": "2026-03-03",
+      "state": "preposlal",
+      "outreach": "o-2pct-2026",
+      "via": "",
+      "note": "Poslal Vodcom 90s aj 2000s."
+    },
+    {
+      "id": "c-3",
+      "person": "a-kuko",
+      "date": "2026-03-02",
+      "state": "napísané",
+      "outreach": "o-2pct-2026",
+      "via": "",
+      "note": ""
+    },
+    {
+      "id": "c-4",
+      "person": "a-kuko",
+      "date": "2026-03-02",
+      "state": "preposlal",
+      "outreach": "o-2pct-2026",
+      "via": "",
+      "note": "Preposlal Krtkom a Vodcom 2000s."
+    },
+    {
+      "id": "c-5",
+      "person": "a-mucha",
+      "date": "2026-03-02",
+      "state": "napísané",
+      "outreach": "o-2pct-2026",
+      "via": "",
+      "note": ""
+    },
+    {
+      "id": "c-6",
+      "person": "a-mucha",
+      "date": "2026-03-05",
+      "state": "preposlal",
+      "outreach": "o-2pct-2026",
+      "via": "",
+      "note": ""
+    },
+    {
+      "id": "c-7",
+      "person": "a-datelinka",
+      "date": "2026-03-02",
+      "state": "napísané",
+      "outreach": "o-2pct-2026",
+      "via": "",
+      "note": ""
+    },
+    {
+      "id": "c-8",
+      "person": "a-lucka",
+      "date": "2026-03-06",
+      "state": "odpovedal",
+      "outreach": "o-2pct-2026",
+      "via": "a-kapor",
+      "note": "Poslala 2 % aj za manžela."
+    },
+    {
+      "id": "c-9",
+      "person": "a-tatko",
+      "date": "2026-03-07",
+      "state": "odpovedal",
+      "outreach": "o-2pct-2026",
+      "via": "a-kapor",
+      "note": ""
+    },
+    {
+      "id": "c-10",
+      "person": "a-zaba",
+      "date": "2026-03-04",
+      "state": "odpovedal",
+      "outreach": "o-2pct-2026",
+      "via": "a-kuko",
+      "note": ""
+    },
+    {
+      "id": "c-11",
+      "person": "a-ema",
+      "date": "2026-03-09",
+      "state": "odpovedal",
+      "outreach": "o-2pct-2026",
+      "via": "a-mucha",
+      "note": ""
+    },
+    {
+      "id": "c-12",
+      "person": "a-kapor",
+      "date": "2026-11-28",
+      "state": "napísané",
+      "outreach": "o-brigada-2027",
+      "via": "",
+      "note": ""
+    },
+    {
+      "id": "c-13",
+      "person": "a-kapor",
+      "date": "2026-11-29",
+      "state": "preposlal",
+      "outreach": "o-brigada-2027",
+      "via": "",
+      "note": ""
+    },
+    {
+      "id": "c-14",
+      "person": "a-kuko",
+      "date": "2026-11-28",
+      "state": "napísané",
+      "outreach": "o-brigada-2027",
+      "via": "",
+      "note": ""
+    },
+    {
+      "id": "c-15",
+      "person": "a-kuko",
+      "date": "2026-11-28",
+      "state": "preposlal",
+      "outreach": "o-brigada-2027",
+      "via": "",
+      "note": ""
+    },
+    {
+      "id": "c-16",
+      "person": "a-mucha",
+      "date": "2026-11-28",
+      "state": "napísané",
+      "outreach": "o-brigada-2027",
+      "via": "",
+      "note": ""
+    },
+    {
+      "id": "c-17",
+      "person": "a-hribik",
+      "date": "2026-11-28",
+      "state": "napísané",
+      "outreach": "o-brigada-2027",
+      "via": "",
+      "note": "Nová spojka pre RARO."
+    },
+    {
+      "id": "c-18",
+      "person": "a-datelinka",
+      "date": "2026-11-28",
+      "state": "napísané",
+      "outreach": "o-brigada-2027",
+      "via": "",
+      "note": ""
+    },
+    {
+      "id": "c-19",
+      "person": "a-datelinka",
+      "date": "2026-11-30",
+      "state": "preposlal",
+      "outreach": "o-brigada-2027",
+      "via": "",
+      "note": ""
+    },
+    {
+      "id": "c-20",
+      "person": "a-hrom",
+      "date": "2026-11-28",
+      "state": "napísané",
+      "outreach": "o-brigada-2027",
+      "via": "",
+      "note": ""
+    },
+    {
+      "id": "c-21",
+      "person": "a-hrom",
+      "date": "2026-11-30",
+      "state": "preposlal",
+      "outreach": "o-brigada-2027",
+      "via": "",
+      "note": ""
+    },
+    {
+      "id": "c-22",
+      "person": "a-sova",
+      "date": "2026-11-29",
+      "state": "príde",
+      "outreach": "o-brigada-2027",
+      "via": "a-kuko",
+      "note": "Prinesie hoblík."
+    },
+    {
+      "id": "c-23",
+      "person": "a-brzda",
+      "date": "2026-11-29",
+      "state": "príde",
+      "outreach": "o-brigada-2027",
+      "via": "a-kuko",
+      "note": ""
+    },
+    {
+      "id": "c-24",
+      "person": "a-zaba",
+      "date": "2026-11-30",
+      "state": "príde",
+      "outreach": "o-brigada-2027",
+      "via": "a-kuko",
+      "note": "Príde s autom."
+    },
+    {
+      "id": "c-25",
+      "person": "a-bobor",
+      "date": "2026-11-30",
+      "state": "nemôže",
+      "outreach": "o-brigada-2027",
+      "via": "a-kuko",
+      "note": ""
+    },
+    {
+      "id": "c-26",
+      "person": "a-tatko",
+      "date": "2026-11-30",
+      "state": "nemôže",
+      "outreach": "o-brigada-2027",
+      "via": "a-kapor",
+      "note": ""
+    },
+    {
+      "id": "c-27",
+      "person": "a-lucka",
+      "date": "2026-11-29",
+      "state": "príde",
+      "outreach": "o-brigada-2027",
+      "via": "a-kapor",
+      "note": ""
+    },
+    {
+      "id": "c-28",
+      "person": "a-rosa",
+      "date": "2026-11-30",
+      "state": "príde",
+      "outreach": "o-brigada-2027",
+      "via": "a-kapor",
+      "note": ""
+    },
+    {
+      "id": "c-29",
+      "person": "a-bylinka",
+      "date": "2026-12-01",
+      "state": "príde",
+      "outreach": "o-brigada-2027",
+      "via": "a-datelinka",
+      "note": ""
+    },
+    {
+      "id": "c-30",
+      "person": "a-lev",
+      "date": "2026-12-01",
+      "state": "príde",
+      "outreach": "o-brigada-2027",
+      "via": "a-hrom",
+      "note": ""
+    },
+    {
+      "id": "c-31",
+      "person": "a-cip",
+      "date": "2026-12-01",
+      "state": "príde",
+      "outreach": "o-brigada-2027",
+      "via": "a-hrom",
+      "note": "Doveze drevo vlastnou dodávkou."
+    },
+    {
+      "id": "c-32",
+      "person": "a-kuko",
+      "date": "2026-09-14",
+      "state": "stretnutie",
+      "outreach": "",
+      "via": "",
+      "note": "Brigáda v klubovni — prišiel, priniesol lešenie. Ponúkol pomoc so statikou podlahy."
+    },
+    {
+      "id": "c-33",
+      "person": "a-kuko",
+      "date": "2025-12-20",
+      "state": "stretnutie",
+      "outreach": "",
+      "via": "",
+      "note": "Vianočné stretnutie alumni, prišiel s dvoma deťmi."
+    },
+    {
+      "id": "c-34",
+      "person": "a-brzda",
+      "date": "2026-09-14",
+      "state": "stretnutie",
+      "outreach": "",
+      "via": "",
+      "note": "Brigáda v klubovni."
+    },
+    {
+      "id": "c-35",
+      "person": "a-gringo",
+      "date": "2026-09-14",
+      "state": "stretnutie",
+      "outreach": "",
+      "via": "",
+      "note": "Fotil brigádu."
+    },
+    {
+      "id": "c-36",
+      "person": "a-veverica",
+      "date": "2026-10-05",
+      "state": "telefonát",
+      "outreach": "",
+      "via": "",
+      "note": "Poradila s textom súhlasu so spracovaním údajov."
+    },
+    {
+      "id": "c-37",
+      "person": "a-hribik",
+      "date": "2026-06-20",
+      "state": "stretnutie",
+      "outreach": "",
+      "via": "",
+      "note": "Pomohol s elektrinou na tábore."
+    },
+    {
+      "id": "c-38",
+      "person": "a-koala",
+      "date": "2025-12-20",
+      "state": "stretnutie",
+      "outreach": "",
+      "via": "",
+      "note": "Vianočné stretnutie alumni."
+    },
+    {
+      "id": "c-39",
+      "person": "a-pipi",
+      "date": "2025-12-20",
+      "state": "stretnutie",
+      "outreach": "",
+      "via": "",
+      "note": "Vianočné stretnutie alumni."
+    },
+    {
+      "id": "c-40",
+      "person": "a-maco",
+      "date": "2023-05-10",
+      "state": "telefonát",
+      "outreach": "",
+      "via": "",
+      "note": "Ponúkol varenie na jubileum, vtedy sme nepotrebovali."
+    },
+    {
+      "id": "c-41",
+      "person": "a-iskra",
+      "date": "2022-05-03",
+      "state": "odpovedal",
+      "outreach": "",
+      "via": "",
+      "note": "Navrhla logo na tričká."
+    },
+    {
+      "id": "c-42",
+      "person": "a-slnko",
+      "date": "2023-04-02",
+      "state": "odpovedal",
+      "outreach": "",
+      "via": "",
+      "note": "Napísala článok o zbore."
+    },
+    {
+      "id": "c-43",
+      "person": "a-tina",
+      "date": "2021-08-01",
+      "state": "stretnutie",
+      "outreach": "",
+      "via": "",
+      "note": "Pomohla nájsť miesto na tábor."
+    },
+    {
+      "id": "c-44",
+      "person": "a-sova",
+      "date": "2026-08-10",
+      "state": "stretnutie",
+      "outreach": "",
+      "via": "",
+      "note": "Opravil kuchyňu na tábore."
+    }
+  ]
+}

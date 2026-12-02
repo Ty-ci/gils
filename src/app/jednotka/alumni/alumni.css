@@ -1,0 +1,297 @@
+/* The alumni CRM's field-notes look: kraft paper, graph grid, ink, forest
+   green and signal orange (the spojky). Kept apart from `globals.css`, which
+   holds the site's shell tokens: these only apply under `.al-root`.
+   Layout is Tailwind; colours and type come from the variables below. */
+
+@layer components {
+  .al-root,
+  .al-vars {
+    --al-kraft: #e4d8be;
+    --al-paper: #f6f1e4;
+    --al-card: #fffdf7;
+    --al-ink: #23251f;
+    --al-body: #4a473e;
+    --al-muted: #5e5a4f;
+    --al-line: #c9bfa8;
+    --al-dash: #b8ad94;
+    --al-grid: #e6ddcc;
+    --al-green: #2f4a3a;
+    --al-green-700: #1e3328;
+    --al-green-tint: #dce5d5;
+    --al-sage: #a9bfa9;
+    --al-orange: #a8430f;
+    --al-orange-ink: #8a3409;
+    --al-orange-deep: #5a2406;
+    --al-orange-tint: #f3dcc8;
+    --al-highlight: #fbe9d9;
+    --al-tape: #e9d9a8;
+    --al-nav-ink: #d9e2d6;
+    --al-nav-accent: #e9a06b;
+  }
+
+  /* Dialogs render outside the page (a portal): they take the variables and type alone. */
+  .al-vars {
+    color: var(--al-ink);
+    font-family: var(--font-al-body), system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .al-root {
+    min-height: 100%;
+    background: var(--al-kraft);
+    color: var(--al-ink);
+    font-family: var(--font-al-body), system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  /* The site's base styles colour headings navy; here they take the ink. */
+  .al-root :is(h1, h2, h3, h4),
+  .al-vars :is(h1, h2, h3, h4) {
+    color: inherit;
+  }
+
+  .al-root ::selection {
+    background: var(--al-orange-tint);
+    color: var(--al-ink);
+  }
+
+  .al-root :focus-visible {
+    outline: 2px solid var(--al-orange);
+    outline-offset: 2px;
+  }
+
+  .al-display {
+    font-family: var(--font-al-display), 'Futura', sans-serif;
+  }
+
+  .al-mono {
+    font-family: var(--font-al-mono), ui-monospace, monospace;
+  }
+
+  /* Small, tracked, upper-case label above a section. */
+  .al-label {
+    font-family: var(--font-al-display), sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--al-muted);
+  }
+
+  /* Graph paper. */
+  .al-grid {
+    background-color: var(--al-paper);
+    background-image:
+      linear-gradient(var(--al-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--al-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* A notebook page: paper, an inked edge. */
+  .al-sheet {
+    background: var(--al-paper);
+    border: 1.5px solid var(--al-ink);
+    border-radius: 8px;
+  }
+
+  /* An index card lifted off the page. */
+  .al-card {
+    background: var(--al-card);
+    border: 1.5px solid var(--al-ink);
+    border-radius: 8px;
+  }
+
+  .al-lifted {
+    box-shadow: 4px 4px 0 var(--al-ink);
+  }
+
+  /* A strip of masking tape on top of a card. */
+  .al-tape {
+    position: relative;
+  }
+  .al-tape::before {
+    content: '';
+    position: absolute;
+    top: -11px;
+    left: 28px;
+    width: 84px;
+    height: 20px;
+    background: var(--al-tape);
+    opacity: 0.85;
+    transform: rotate(-3deg);
+    pointer-events: none;
+  }
+
+  /* A rubber stamp. */
+  .al-stamp {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 2px solid currentColor;
+    border-radius: 4px;
+    font-family: var(--font-al-mono), monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transform: rotate(-2deg);
+  }
+
+  /* Buttons. */
+  .al-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1.5px solid var(--al-ink);
+    border-radius: 6px;
+    background: var(--al-card);
+    color: var(--al-ink);
+    font-family: var(--font-al-display), sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .al-btn:hover {
+    background: var(--al-paper);
+  }
+  .al-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .al-btn-primary {
+    background: var(--al-orange);
+    border-color: var(--al-orange);
+    color: #fff8ee;
+  }
+  .al-btn-primary:hover {
+    background: var(--al-orange-ink);
+  }
+  .al-btn-green {
+    background: var(--al-green);
+    border-color: var(--al-green);
+    color: var(--al-paper);
+  }
+  .al-btn-green:hover {
+    background: var(--al-green-700);
+  }
+  .al-btn-dashed {
+    border-style: dashed;
+    background: transparent;
+  }
+  .al-btn-small {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 13.5px;
+  }
+
+  /* Filter chips and tags. */
+  .al-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1.5px solid #8c846f;
+    border-radius: 18px;
+    background: var(--al-card);
+    color: var(--al-ink);
+    font-size: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .al-chip[aria-pressed='true'] {
+    border-color: var(--al-green);
+    background: var(--al-green-tint);
+    font-weight: 600;
+  }
+  .al-tag {
+    display: inline-block;
+    padding: 1px 7px;
+    border: 1px solid #a89f88;
+    border-radius: 3px;
+    background: var(--al-card);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .al-tag-green {
+    border-color: var(--al-green);
+    background: var(--al-green-tint);
+  }
+  .al-spojka-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--al-orange-tint);
+    color: var(--al-orange-ink);
+    font-family: var(--font-al-mono), monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  /* Inputs. */
+  .al-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1.5px solid var(--al-ink);
+    border-radius: 6px;
+    background: var(--al-card);
+    color: var(--al-ink);
+    font: inherit;
+    font-size: 16px;
+    box-sizing: border-box;
+  }
+  textarea.al-input {
+    padding: 10px 12px;
+    line-height: 1.45;
+    resize: vertical;
+  }
+  .al-input::placeholder {
+    color: #6e695c;
+  }
+
+  /* A section heading inked with a rule underneath. */
+  .al-rule {
+    font-family: var(--font-al-display), sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border-bottom: 1.5px solid var(--al-ink);
+    padding-bottom: 6px;
+  }
+
+  /* Vertical tick lines every `--al-tick` px: the background of year strips. */
+  .al-ticks {
+    background: repeating-linear-gradient(
+      90deg,
+      #d6ccb4 0 1px,
+      transparent 1px var(--al-tick, 40px)
+    );
+  }
+
+  /* Hatched: the present-day leadership, not alumni. */
+  .al-hatch {
+    background: repeating-linear-gradient(135deg, #d9cfb8 0 4px, var(--al-paper) 4px 8px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .al-fade {
+      animation: al-fade 160ms ease-out;
+    }
+  }
+  @keyframes al-fade {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}

@@ -23,7 +23,7 @@ import { accessFor, type AccessKey, accessKeys, editAccessFor, isAccessKey } fro
  * Never list a page whose content ships in the bundle. (Belongs on the routes
  * in `src/lib/navigation.ts` as a flag once that file is open for edits.)
  */
-const checkedByPage = ['/rodina']
+const checkedByPage = ['/rodina', '/jednotka/alumni']
 
 const isCheckedByPage = (pathname: string) =>
   checkedByPage.some((path) => pathname === path || pathname.startsWith(`${path}/`))

@@ -26,6 +26,9 @@ export default [
       'no-multi-spaces': 'error',
 
       'better-tailwindcss/enforce-consistent-line-wrapping': 'off',
+      // The alumni CRM's own component classes (`al-*`) live in
+      // `src/app/jednotka/alumni/alumni.css`, outside the Tailwind entry point.
+      'better-tailwindcss/no-unknown-classes': ['error', { ignore: ['^al-'] }],
 
 
       // The site is Slovak-only and has no i18n layer: copy is written straight
