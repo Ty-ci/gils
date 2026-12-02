@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import type { ReactNode } from 'react'
 
-import { FamilyGate, RodinaHeader } from '@/app/rodina/_components/RodinaHeader'
+import { FamilyGate, PhoneBottomSpace, RodinaHeader } from '@/app/rodina/_components/RodinaHeader'
 import { FamilyProvider } from '@/app/rodina/_lib/FamilyContext'
 import { FeedbackProvider } from '@/app/rodina/_lib/feedback'
 
@@ -33,6 +33,7 @@ const RodinaLayout = ({ children }: { children: ReactNode }) => (
       <FamilyProvider>
         <RodinaHeader />
         <FamilyGate>{children}</FamilyGate>
+        <PhoneBottomSpace />
       </FamilyProvider>
     </FeedbackProvider>
   </div>

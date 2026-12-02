@@ -5,11 +5,53 @@
 // design canvas; tokens are the `kr-*` colours in globals.css.
 
 import Link from 'next/link'
-import { type ButtonHTMLAttributes, type ReactNode, useEffect, useRef } from 'react'
+import {
+  type ButtonHTMLAttributes,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components'
 
 import { useBackToClose } from '@/app/rodina/_lib/backToClose'
 import type { DraftControls } from '@/app/rodina/_lib/useDraft'
+
+// ── Screen ───────────────────────────────────────────────────────────────────
+
+const PHONE_QUERY = '(max-width: 767.98px)'
+
+/** Below Tailwind's `md`: the phone layout. False on the server. */
+export const useIsPhone = () =>
+  useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(PHONE_QUERY)
+      query.addEventListener('change', onChange)
+
+      return () => query.removeEventListener('change', onChange)
+    },
+    () => window.matchMedia(PHONE_QUERY).matches,
+    () => false,
+  )
+
+/** An element's current width in px (0 until measured). */
+export const useWidth = (ref: RefObject<HTMLElement | null>) => {
+  const [width, setWidth] = useState(0)
+  useEffect(() => {
+    const element = ref.current
+    if (!element) {
+      return undefined
+    }
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width))
+    observer.observe(element)
+
+    return () => observer.disconnect()
+  }, [ref])
+
+  return width
+}
 
 // ── Icons ────────────────────────────────────────────────────────────────────
 
@@ -560,7 +602,7 @@ export const Drawer = ({
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
           {footer ? (
-            <div className="flex flex-wrap items-center gap-2.5 border-t border-kr-line bg-kr-paper px-5 py-4">
+            <div className="flex flex-wrap items-center gap-2.5 border-t border-kr-line bg-kr-paper px-5 py-4 max-md:pb-[max(16px,env(safe-area-inset-bottom))]">
               {footer}
             </div>
           ) : null}
@@ -570,8 +612,21 @@ export const Drawer = ({
   )
 }
 
-/** Centered dialog for short confirmations, pickers and small forms. Closes on Back too. */
-export const CenterDialog = ({ isOpen, onClose, title, children, draft }: DialogProps) => {
+/**
+ * Centered dialog for short confirmations, pickers and small forms; on phones
+ * a sheet from the bottom, within thumb reach. Closes on Back too.
+ */
+export const CenterDialog = ({
+  isOpen,
+  onClose,
+  title,
+  children,
+  draft,
+  atTop = false,
+}: DialogProps & {
+  /** Phones: hang from the top instead (search - the keyboard covers the bottom). */
+  atTop?: boolean
+}) => {
   const { isTop } = useBackToClose(isOpen, onClose)
 
   return (
@@ -583,11 +638,23 @@ export const CenterDialog = ({ isOpen, onClose, title, children, draft }: Dialog
         }
       }}
       isDismissable
-      className="fixed inset-0 z-60 flex items-start justify-center overflow-y-auto bg-kr-ink/30 p-4 pt-[10vh]"
+      className={`fixed inset-0 z-60 flex justify-center bg-kr-ink/30 md:items-start md:overflow-y-auto md:p-4 md:pt-[10vh] ${
+        atTop ? 'items-start' : 'items-end'
+      }`}
     >
-      <Modal className="w-full max-w-[560px] rounded-[20px] border border-kr-line bg-kr-card shadow-kr outline-none">
-        <Dialog className="outline-none">
-          <div className="flex items-center gap-3 border-b border-kr-line px-5 py-3.5">
+      <Modal
+        className={`flex max-h-[88dvh] w-full max-w-[560px] flex-col border-kr-line bg-kr-card shadow-kr outline-none md:max-h-none md:rounded-[20px] md:border ${
+          atTop ? 'rounded-b-[20px] border-b' : 'rounded-t-[20px] border-t'
+        }`}
+      >
+        <Dialog className="flex min-h-0 flex-col outline-none">
+          {atTop ? null : (
+            <span
+              aria-hidden="true"
+              className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-kr-line md:hidden"
+            />
+          )}
+          <div className="flex shrink-0 items-center gap-3 border-b border-kr-line px-5 py-3 md:py-3.5">
             <Heading slot="title" className="font-serif text-xl font-semibold text-kr-ink">
               {title}
             </Heading>
@@ -603,7 +670,9 @@ export const CenterDialog = ({ isOpen, onClose, title, children, draft }: Dialog
               />
             </div>
           </div>
-          <div className="p-5">{children}</div>
+          <div className="min-h-0 overflow-y-auto p-5 max-md:pb-[max(20px,env(safe-area-inset-bottom))] md:overflow-visible">
+            {children}
+          </div>
         </Dialog>
       </Modal>
     </ModalOverlay>

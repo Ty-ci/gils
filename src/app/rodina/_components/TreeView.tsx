@@ -89,7 +89,7 @@ const PersonPanel = ({
   return (
     <aside
       aria-label="Vybraná osoba"
-      className="flex max-w-[420px] min-w-0 flex-[1_1_340px] flex-col gap-4"
+      className="flex max-w-[420px] min-w-0 flex-[1_1_340px] flex-col gap-4 max-md:hidden"
     >
       <Card className="overflow-hidden">
         <div className="relative flex h-[190px] items-center justify-center bg-kr-photo text-[#8c7d66]">
@@ -194,6 +194,84 @@ const PersonPanel = ({
   )
 }
 
+/**
+ * Phones: the selected person as a card floating at the bottom of the tree,
+ * in place of the side panel (which there would sit far below the tree).
+ */
+const PersonPeek = ({
+  id,
+  onRoot,
+  isRoot,
+}: {
+  id: string
+  onRoot: () => void
+  isRoot: boolean
+}) => {
+  const family = useFamily()
+  const { editing } = useFamilyContext()
+  const [editingPerson, setEditingPerson] = useState(false)
+  const person = family.people.get(id)
+  if (!person) {
+    return null
+  }
+  const open = questionsAbout(family, id).filter((question) => question.open).length
+
+  return (
+    <div
+      data-no-pan
+      className="absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-2xl border border-kr-line bg-kr-card p-2.5 shadow-kr md:hidden"
+    >
+      <Link href={personHref(id)} className="flex min-w-0 flex-1 items-center gap-2.5">
+        <PersonAvatar person={person} size={44} />
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate font-serif text-[17px]/tight font-semibold text-kr-ink">
+            {person.name}
+          </span>
+          <span className="truncate text-xs text-kr-muted">
+            {[
+              person.lifespan,
+              person.row.birthSurname && `rod. ${person.row.birthSurname}`,
+              open > 0 && `${open} ${open === 1 ? 'otázka' : 'otázky'}`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+        </span>
+      </Link>
+      {!isRoot ? (
+        <IconBtn
+          icon="target"
+          label="Strom od tejto osoby"
+          onClick={onRoot}
+          className="size-11! rounded-full"
+        />
+      ) : null}
+      {editing ? (
+        <IconBtn
+          icon="edit"
+          label="Upraviť osobu"
+          onClick={() => setEditingPerson(true)}
+          className="size-11! rounded-full"
+        />
+      ) : null}
+      <BtnLink href={personHref(id)} variant="primary" className="px-3.5">
+        Profil
+      </BtnLink>
+      {editingPerson ? (
+        <PersonEditor person={person} onClose={() => setEditingPerson(false)} />
+      ) : null}
+    </div>
+  )
+}
+
+/** One finger pans, two pinch to zoom; a short tap still reaches the card under it. */
+type Gesture = {
+  pointers: Map<number, { x: number; y: number }>
+  start: { x: number; y: number; ox: number; oy: number } | null
+  pinch: { dist: number; zoom: number; ox: number; oy: number; mx: number; my: number } | null
+  moved: boolean
+}
+
 export const TreeView = () => {
   const family = useFamily()
   const { editing } = useFamilyContext()
@@ -207,7 +285,7 @@ export const TreeView = () => {
   const [adding, setAdding] = useState<RelativeKind | null>(null)
   const [creating, setCreating] = useState(false)
   const viewport = useRef<HTMLDivElement>(null)
-  const drag = useRef<{ x: number; y: number; ox: number; oy: number; moved: boolean } | null>(null)
+  const drag = useRef<Gesture>({ pointers: new Map(), start: null, pinch: null, moved: false })
 
   // Pick a root once the family is here: the URL, the last one seen, or the most connected person.
   useEffect(() => {
@@ -255,6 +333,11 @@ export const TreeView = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [root, mode, layout.nodes.length])
 
+  const changeMode = (value: TreeMode) => {
+    setMode(value)
+    router.replace(`/rodina?osoba=${encodeURIComponent(root)}&pohlad=${value}`, { scroll: false })
+  }
+
   const reroot = (id: string) => {
     setRoot(id)
     setSelected(id)
@@ -275,30 +358,91 @@ export const TreeView = () => {
     setZoom(next)
   }
 
+  // The wheel listener is attached once, so it reads the live zoom from a ref.
+  const zoomRef = useRef(zoom)
+  zoomRef.current = zoom
+
+  // Panning may start on a person's card too (on a phone they cover much of
+  // the tree): the pointer is only captured once it moves, so a tap stays a
+  // click on the card, and the click after a drag is swallowed.
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if ((event.target as HTMLElement).closest('button, a')) {
+    const target = event.target as HTMLElement
+    if (
+      // Dialogs portaled out of the canvas still bubble here through React.
+      !event.currentTarget.contains(target) ||
+      target.closest('[data-no-pan]') ||
+      (event.pointerType === 'mouse' && event.button !== 0)
+    ) {
       return
     }
-    drag.current = { x: event.clientX, y: event.clientY, ox: offset.x, oy: offset.y, moved: false }
-    event.currentTarget.setPointerCapture(event.pointerId)
+    const gesture = drag.current
+    gesture.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    if (gesture.pointers.size === 1) {
+      gesture.moved = false
+      gesture.start = { x: event.clientX, y: event.clientY, ox: offset.x, oy: offset.y }
+    } else if (gesture.pointers.size === 2) {
+      const [a, b] = [...gesture.pointers.values()]
+      const rect = event.currentTarget.getBoundingClientRect()
+      gesture.moved = true
+      gesture.pinch = {
+        dist: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+        zoom,
+        ox: offset.x,
+        oy: offset.y,
+        mx: (a.x + b.x) / 2 - rect.left,
+        my: (a.y + b.y) / 2 - rect.top,
+      }
+      event.currentTarget.setPointerCapture(event.pointerId)
+    }
   }
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const start = drag.current
+    const gesture = drag.current
+    if (!gesture.pointers.has(event.pointerId)) {
+      return
+    }
+    gesture.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    const { pinch, start } = gesture
+    if (pinch && gesture.pointers.size >= 2) {
+      const [a, b] = [...gesture.pointers.values()]
+      const rect = event.currentTarget.getBoundingClientRect()
+      const next = Math.min(
+        1.6,
+        Math.max(0.35, (pinch.zoom * Math.hypot(a.x - b.x, a.y - b.y)) / pinch.dist),
+      )
+      const mx = (a.x + b.x) / 2 - rect.left
+      const my = (a.y + b.y) / 2 - rect.top
+      zoomRef.current = next
+      setZoom(next)
+      setOffset({
+        x: mx - ((pinch.mx - pinch.ox) / pinch.zoom) * next,
+        y: my - ((pinch.my - pinch.oy) / pinch.zoom) * next,
+      })
+
+      return
+    }
     if (!start) {
       return
     }
     const dx = event.clientX - start.x
     const dy = event.clientY - start.y
-    start.moved = start.moved || Math.abs(dx) + Math.abs(dy) > 3
-    setOffset({ x: start.ox + dx, y: start.oy + dy })
+    if (!gesture.moved && Math.abs(dx) + Math.abs(dy) > 6) {
+      gesture.moved = true
+      event.currentTarget.setPointerCapture(event.pointerId)
+    }
+    if (gesture.moved) {
+      setOffset({ x: start.ox + dx, y: start.oy + dy })
+    }
   }
-  const onPointerUp = () => {
-    drag.current = null
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    const gesture = drag.current
+    gesture.pointers.delete(event.pointerId)
+    if (gesture.pointers.size < 2) {
+      gesture.pinch = null
+    }
+    // One finger left after a pinch: carry on panning from where it is now.
+    const [rest] = [...gesture.pointers.values()]
+    gesture.start = rest ? { x: rest.x, y: rest.y, ox: offset.x, oy: offset.y } : null
   }
-
-  // The wheel listener is attached once, so it reads the live zoom from a ref.
-  const zoomRef = useRef(zoom)
-  zoomRef.current = zoom
 
   useEffect(() => {
     const box = viewport.current
@@ -335,6 +479,12 @@ export const TreeView = () => {
 
   /** Arrow keys walk the family: up to a parent, down to a child, sideways to partners and siblings. */
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // Keys from dialogs portaled out of the canvas (they still bubble here through
+    // React) and from the phone peek's own controls are not for walking the tree.
+    const target = event.target as HTMLElement
+    if (!event.currentTarget.contains(target) || target.closest('[data-no-pan]')) {
+      return
+    }
     const row = [...partnersOf(family, selected), ...siblingsOf(family, selected)]
     const visible = new Set(layout.nodes.map((node) => node.id))
     const pick = (ids: string[]) => ids.find((id) => visible.has(id))
@@ -355,6 +505,8 @@ export const TreeView = () => {
       }
     } else if (event.key === 'Enter' && selected) {
       router.push(personHref(selected))
+    } else if (event.key === 'Escape' && selected) {
+      setSelected('')
     }
     if (next) {
       event.preventDefault()
@@ -381,48 +533,91 @@ export const TreeView = () => {
   }
 
   const selectedNode = layout.nodes.find((node) => node.id === selected)
+
   return (
-    <div className="mx-auto flex max-w-[1376px] flex-wrap items-start gap-6 px-4 pt-6 pb-10 sm:px-8">
+    <div className="mx-auto flex max-w-[1376px] flex-wrap items-start gap-6 md:px-8 md:pt-6 md:pb-10">
       <section
         aria-label="Rodokmeň"
-        className="min-w-0 flex-[999_1_640px] overflow-hidden rounded-[18px] border border-kr-line bg-kr-card"
+        className="min-w-0 flex-[999_1_640px] overflow-hidden bg-kr-card md:rounded-[18px] md:border md:border-kr-line"
       >
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 border-b border-kr-line px-4 py-3.5">
-          <Segmented
-            label="Zobrazenie stromu"
-            value={mode}
-            onChange={(value) => {
-              setMode(value)
-              router.replace(`/rodina?osoba=${encodeURIComponent(root)}&pohlad=${value}`, {
-                scroll: false,
-              })
-            }}
-            options={treeModes.map((value) => ({ value, label: treeModeLabels[value] }))}
-          />
-          <div className="ml-auto flex gap-1.5">
+        <div className="flex items-center gap-x-4 gap-y-2.5 border-b border-kr-line px-3 py-2 md:flex-wrap md:px-4 md:py-3.5">
+          <div className="max-md:hidden">
+            <Segmented
+              label="Zobrazenie stromu"
+              value={mode}
+              onChange={changeMode}
+              options={treeModes.map((value) => ({ value, label: treeModeLabels[value] }))}
+            />
+          </div>
+          {/* Phones: the four views in one compact picker. */}
+          <label className="flex min-w-0 flex-1 items-center gap-2 text-[13px] text-kr-muted md:hidden">
+            <Icon name="tree" className="size-4 shrink-0" />
+            <span className="sr-only">Zobrazenie stromu</span>
+            <select
+              value={mode}
+              onChange={(event) => changeMode(event.target.value as TreeMode)}
+              className="min-h-10 min-w-0 flex-1 rounded-full border border-kr-line bg-kr-paper px-3 text-[15px] font-medium text-kr-ink"
+            >
+              {treeModes.map((value) => (
+                <option key={value} value={value}>
+                  {treeModeLabels[value]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="ml-auto flex shrink-0 gap-1.5">
             {editing ? (
-              <Btn icon="plus" onClick={() => setCreating(true)}>
+              <Btn icon="plus" onClick={() => setCreating(true)} className="max-md:min-h-10">
                 Osoba
               </Btn>
             ) : null}
-            <IconBtn icon="zoomout" label="Oddialiť" onClick={() => zoomBy(0.85)} />
-            <IconBtn icon="zoomin" label="Priblížiť" onClick={() => zoomBy(1.18)} />
-            <IconBtn
-              icon="target"
-              label="Vycentrovať na vybranú osobu"
-              onClick={() => centerOn(selected || root)}
-            />
+            <span className="flex gap-1.5 max-md:hidden">
+              <IconBtn icon="zoomout" label="Oddialiť" onClick={() => zoomBy(0.85)} />
+              <IconBtn icon="zoomin" label="Priblížiť" onClick={() => zoomBy(1.18)} />
+              <IconBtn
+                icon="target"
+                label="Vycentrovať na vybranú osobu"
+                onClick={() => centerOn(selected || root)}
+              />
+            </span>
           </div>
         </div>
-        {/* The tree canvas: drag to pan, wheel to zoom, arrows to walk. */}
+        {/* The tree canvas: drag to pan, wheel or pinch to zoom, arrows to walk. */}
         {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
         <div
           ref={viewport}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onClickCapture={(event) => {
+            if (drag.current.moved) {
+              drag.current.moved = false
+              event.stopPropagation()
+              event.preventDefault()
+
+              return
+            }
+            // A click on the empty canvas (not a card or a control) clears the selection.
+            // Dialogs opened from inside are portaled out: their clicks still bubble here
+            // through React, but are not in the canvas DOM, so they are left alone.
+            const target = event.target as HTMLElement
+            if (
+              event.currentTarget.contains(target) &&
+              !target.closest(
+                'button, a, input, select, [role="group"], [data-no-pan]',
+              )
+            ) {
+              setSelected('')
+            }
+          }}
           onKeyDown={onKeyDown}
-          className="relative h-[min(72vh,760px)] cursor-grab touch-none overflow-hidden select-none bg-kr-paper bg-[radial-gradient(#e3d9c8_1px,transparent_1px)] bg-size-[22px_22px] active:cursor-grabbing"
+          className={`relative cursor-grab touch-none overflow-clip bg-kr-paper bg-[radial-gradient(#e3d9c8_1px,transparent_1px)] bg-size-[22px_22px] select-none active:cursor-grabbing md:h-[min(72vh,760px)] ${
+            // Phones: everything between the top bar + this toolbar and the tab bar (+ edit strip).
+            editing
+              ? 'h-[calc(100dvh-250px-env(safe-area-inset-bottom))]'
+              : 'h-[calc(100dvh-186px-env(safe-area-inset-bottom))]'
+          }`}
         >
           <div
             className="absolute top-0 left-0 origin-top-left"
@@ -521,8 +716,32 @@ export const TreeView = () => {
               </div>
             ) : null}
           </div>
+          {/* Phones: zoom on the tree itself (pinch works too), the selected person below. */}
+          <div data-no-pan className="absolute top-3 right-3 flex flex-col gap-1.5 md:hidden">
+            <IconBtn
+              icon="zoomin"
+              label="Priblížiť"
+              onClick={() => zoomBy(1.18)}
+              className="size-11! rounded-full shadow-kr"
+            />
+            <IconBtn
+              icon="zoomout"
+              label="Oddialiť"
+              onClick={() => zoomBy(0.85)}
+              className="size-11! rounded-full shadow-kr"
+            />
+            <IconBtn
+              icon="target"
+              label="Vycentrovať na vybranú osobu"
+              onClick={() => centerOn(selected || root)}
+              className="size-11! rounded-full shadow-kr"
+            />
+          </div>
+          {selected ? (
+            <PersonPeek id={selected} isRoot={selected === root} onRoot={() => reroot(selected)} />
+          ) : null}
         </div>
-        <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-kr-line px-4 py-3 text-xs text-kr-muted">
+        <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-kr-line px-4 py-3 text-xs text-kr-muted max-md:hidden">
           {family.branches.slice(0, 3).map((branch, index) => (
             <span key={branch} className="flex items-center gap-1.5">
               <span

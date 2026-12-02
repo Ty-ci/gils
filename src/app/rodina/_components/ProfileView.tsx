@@ -437,8 +437,8 @@ export const ProfileView = ({ id }: { id: string }) => {
     event ? [event.dateLabel, event.place?.name].filter(Boolean).join(' ') : ''
 
   return (
-    <div className="mx-auto flex max-w-[1376px] flex-col gap-6 px-4 pt-5 pb-12 sm:px-8">
-      <nav aria-label="Omrvinky" className="flex gap-2 text-[13px] text-kr-muted">
+    <div className="mx-auto flex max-w-[1376px] flex-col gap-4 px-4 pt-4 pb-12 sm:px-8 md:gap-6 md:pt-5">
+      <nav aria-label="Omrvinky" className="flex min-w-0 gap-2 text-[13px] text-kr-muted *:shrink-0 [&>*:last-child]:shrink [&>*:last-child]:truncate">
         <Link
           href={`/rodina?osoba=${encodeURIComponent(id)}`}
           className="text-kr-accent underline-offset-2 hover:underline"
@@ -455,8 +455,13 @@ export const ProfileView = ({ id }: { id: string }) => {
         <span className="text-kr-ink">{person.name}</span>
       </nav>
 
-      <Card className="flex flex-wrap items-start gap-7 p-7 max-sm:p-5">
-        <div className="flex h-[220px] w-[180px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-kr-photo text-[#8c7d66]">
+      <Card className="flex flex-wrap items-start gap-7 p-7 max-md:gap-4 max-sm:p-5">
+        {/* Phones: a small portrait, and no empty placeholder taking half the screen. */}
+        <div
+          className={`flex h-[220px] w-[180px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-kr-photo text-[#8c7d66] max-md:h-[120px] max-md:w-[96px] ${
+            portrait ? '' : 'max-md:hidden'
+          }`}
+        >
           {portrait ? (
             <img
               src={portrait}

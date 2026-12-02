@@ -2,19 +2,22 @@
 
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 
 import { EventEditor } from '@/app/rodina/_components/editors'
 import { PeopleChips, personHref, toneOf } from '@/app/rodina/_components/people'
 import {
   Btn,
   Card,
+  CenterDialog,
   Empty,
   Icon,
   PageTitle,
   Segmented,
   Select,
   SourceLine,
+  useIsPhone,
+  useWidth,
 } from '@/app/rodina/_components/ui'
 import { useFamily, useFamilyContext } from '@/app/rodina/_lib/FamilyContext'
 import { yearRange } from '@/lib/rodina/fuzzyDate'
@@ -37,7 +40,10 @@ export const TimelineView = () => {
   const [types, setTypes] = useState<Set<EventType>>(new Set(eventTypes))
   const [scale, setScale] = useState<'storocie' | 'desatrocie'>('storocie')
   const [editingEvent, setEditingEvent] = useState<FamilyEvent | null | 'new'>(null)
-  const px = scale === 'storocie' ? 8 : 40
+  const [choosingTypes, setChoosingTypes] = useState(false)
+  const isPhone = useIsPhone()
+  const chartBox = useRef<HTMLDivElement>(null)
+  const chartWidth = useWidth(chartBox)
 
   const people = useMemo(() => {
     if (who.startsWith('p:')) {
@@ -61,9 +67,19 @@ export const TimelineView = () => {
   const now = new Date().getFullYear()
   const first = Math.floor(Math.min(now - 40, ...lanes.map((lane) => lane.years.start)) / 10) * 10
   const last = now + 4
-  const x = (year: number) => LABEL_W + (year - first) * px
-  const TOP = 64
-  const height = lanes.length * 46 + TOP + 26
+  // Phones: no column of names (each name rides above its bar), and the
+  // century view fits the screen's width instead of scrolling sideways.
+  const labelW = isPhone ? 0 : LABEL_W
+  const px =
+    scale === 'desatrocie'
+      ? 40
+      : isPhone && chartWidth > 0
+        ? Math.max(2, (chartWidth - 24) / (last - first))
+        : 8
+  const rowH = isPhone ? 50 : 46
+  const x = (year: number) => labelW + (year - first) * px
+  const TOP = isPhone ? 72 : 64
+  const height = lanes.length * rowH + TOP + 26
   // History labels on two rows when they would collide.
   const labelRow = new Map<string, number>()
   const rowEnds = [Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY]
@@ -99,8 +115,29 @@ export const TimelineView = () => {
       return next
     })
 
+  const typeChips = (
+    <div role="group" aria-label="Typy udalostí" className="flex flex-wrap gap-1.5">
+      {eventTypes.map((type) => (
+        <button
+          key={type}
+          type="button"
+          aria-pressed={types.has(type)}
+          onClick={() => toggle(type)}
+          className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium md:min-h-9 ${
+            types.has(type)
+              ? 'border-kr-ink bg-kr-ink text-kr-card'
+              : 'border-kr-line bg-kr-card text-kr-body'
+          }`}
+        >
+          <Icon name={eventTypeInfo[type].icon} className="size-3.5" />
+          {eventTypeInfo[type].label}
+        </button>
+      ))}
+    </div>
+  )
+
   return (
-    <div className="mx-auto flex max-w-[1376px] flex-col gap-5 px-4 pt-6 pb-12 sm:px-8">
+    <div className="mx-auto flex max-w-[1376px] flex-col gap-4 px-4 pt-5 pb-12 sm:px-8 md:gap-5 md:pt-6">
       <PageTitle
         title="Časová os rodiny"
         sub={`${people.length} osôb · ${events.length} udalostí`}
@@ -110,7 +147,7 @@ export const TimelineView = () => {
               label="Kto"
               value={who}
               onChange={setWho}
-              className="min-w-56"
+              className="min-w-56 max-md:min-w-0 max-md:flex-1"
               options={[
                 { value: '', label: 'Celá rodina' },
                 ...family.branches.map((branch) => ({
@@ -123,11 +160,27 @@ export const TimelineView = () => {
                 })),
               ]}
             />
+            {/* Phones: the nine event types in a sheet. */}
+            <button
+              type="button"
+              onClick={() => setChoosingTypes(true)}
+              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 self-end rounded-[10px] border border-kr-edge bg-kr-card px-3 text-sm font-semibold text-kr-body md:hidden"
+            >
+              <Icon name="layers" className="size-4" />
+              Typy
+              <span
+                className={`rounded-full px-1.5 text-[11px]/[18px] ${
+                  types.size < eventTypes.length ? 'bg-kr-ink text-kr-card' : 'bg-kr-paper text-kr-muted'
+                }`}
+              >
+                {types.size < eventTypes.length ? `${types.size}/${eventTypes.length}` : 'všetky'}
+              </span>
+            </button>
             {editing ? (
               <Btn
                 variant="primary"
                 icon="plus"
-                className="self-end"
+                className="self-end max-md:w-full"
                 onClick={() => setEditingEvent('new')}
               >
                 Udalosť
@@ -136,29 +189,31 @@ export const TimelineView = () => {
           </>
         }
       />
-      <div role="group" aria-label="Typy udalostí" className="flex flex-wrap gap-1.5">
-        {eventTypes.map((type) => (
-          <button
-            key={type}
-            type="button"
-            aria-pressed={types.has(type)}
-            onClick={() => toggle(type)}
-            className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium ${
-              types.has(type)
-                ? 'border-kr-ink bg-kr-ink text-kr-card'
-                : 'border-kr-line bg-kr-card text-kr-body'
-            }`}
-          >
-            <Icon name={eventTypeInfo[type].icon} className="size-3.5" />
-            {eventTypeInfo[type].label}
-          </button>
-        ))}
-      </div>
+      <div className="max-md:hidden">{typeChips}</div>
+      <CenterDialog
+        isOpen={choosingTypes}
+        onClose={() => setChoosingTypes(false)}
+        title="Ktoré udalosti ukázať"
+      >
+        <div className="flex flex-col gap-5">
+          {typeChips}
+          <div className="flex gap-2">
+            <Btn className="flex-1" onClick={() => setTypes(new Set(eventTypes))}>
+              Všetky
+            </Btn>
+            <Btn variant="primary" className="flex-1" onClick={() => setChoosingTypes(false)}>
+              Hotovo
+            </Btn>
+          </div>
+        </div>
+      </CenterDialog>
 
       <Card aria-label="Životy v čase" className="overflow-hidden">
         <div className="flex flex-wrap items-center gap-3 border-b border-kr-line px-4 py-3">
           <span className="font-semibold text-kr-ink">Životy v čase</span>
-          <span className="text-[13px] text-kr-muted">Kliknutím na meno otvoríte osobu</span>
+          <span className="text-[13px] text-kr-muted max-md:hidden">
+            Kliknutím na meno otvoríte osobu
+          </span>
           <div className="ml-auto">
             <Segmented
               size="sm"
@@ -172,11 +227,14 @@ export const TimelineView = () => {
             />
           </div>
         </div>
-        <div className="overflow-x-auto p-4">
+        <div ref={chartBox} className="overflow-x-auto p-4 max-md:px-3">
           {lanes.length === 0 ? (
             <Empty>Nikto z vybraných nemá zapísaný dátum narodenia.</Empty>
           ) : (
-            <div className="relative" style={{ width: x(last) + 20, height: height + 28 }}>
+            <div
+              className="relative"
+              style={{ width: x(last) + (px < 5 ? 4 : 20), height: height + 28 }}
+            >
               {history.map((event) => {
                 const range = yearRange(event.date)
                 if (!range) {
@@ -216,12 +274,15 @@ export const TimelineView = () => {
                     className="absolute w-px bg-kr-line"
                     style={{ left: x(year), top: 40, height: height - 40 }}
                   />
-                  <span
-                    className="absolute w-10 -translate-x-1/2 text-center text-xs text-kr-muted tabular-nums"
-                    style={{ left: x(year), top: height + 6 }}
-                  >
-                    {year}
-                  </span>
+                  {/* Labels only every n-th decade when they'd touch. */}
+                  {((year - first) / 10) % Math.ceil(44 / (px * 10)) === 0 ? (
+                    <span
+                      className="absolute w-10 -translate-x-1/2 text-center text-xs text-kr-muted tabular-nums"
+                      style={{ left: x(year), top: height + 6 }}
+                    >
+                      {year}
+                    </span>
+                  ) : null}
                 </div>
               ))}
               <div
@@ -236,7 +297,7 @@ export const TimelineView = () => {
                 dnes
               </span>
               {lanes.map(({ person, years }, index) => {
-                const top = TOP + index * 46
+                const top = TOP + index * rowH
                 const colour = laneColour[toneOf(family, person)]
                 const own = family.events.filter(
                   (event) =>
@@ -250,8 +311,18 @@ export const TimelineView = () => {
                   <div key={person.id}>
                     <Link
                       href={personHref(person.id)}
-                      className="absolute flex h-8 items-center gap-2 truncate rounded-lg px-2 text-sm font-medium text-kr-body hover:bg-kr-paper"
-                      style={{ left: 0, top: top - 6, width: LABEL_W - 8 }}
+                      className={`absolute flex items-center gap-2 truncate rounded-lg text-sm font-medium text-kr-body hover:bg-kr-paper ${
+                        isPhone ? 'h-6 px-0.5 text-[13px] whitespace-nowrap' : 'h-8 px-2'
+                      }`}
+                      style={
+                        isPhone
+                          ? {
+                              // Above the bar, kept on screen when the bar starts near the end.
+                              left: Math.max(0, Math.min(x(years.start), x(last) - 150)),
+                              top: top - 24,
+                            }
+                          : { left: 0, top: top - 6, width: LABEL_W - 8 }
+                      }
                     >
                       <span
                         className="size-2 shrink-0 rounded-full"
@@ -271,21 +342,31 @@ export const TimelineView = () => {
                             : colour,
                       }}
                     />
-                    {own.map((event) => (
-                      <span
-                        key={event.id}
-                        title={`${event.dateLabel} – ${event.title || eventTypeInfo[event.type].label}`}
-                        className="absolute flex size-[22px] items-center justify-center rounded-full border-[1.5px] bg-kr-card"
-                        style={{
-                          left: x(event.year) - 11,
-                          top: top - 1,
-                          borderColor: colour,
-                          color: colour,
-                        }}
-                      >
-                        <Icon name={eventTypeInfo[event.type].icon} className="size-3" />
-                      </span>
-                    ))}
+                    {own.map((event) =>
+                      // A squeezed century (phones): plain dots, icons would pile up.
+                      px < 5 ? (
+                        <span
+                          key={event.id}
+                          title={`${event.dateLabel} – ${event.title || eventTypeInfo[event.type].label}`}
+                          className="absolute size-2.5 rounded-full border-[1.5px] bg-kr-card"
+                          style={{ left: x(event.year) - 5, top: top + 5, borderColor: colour }}
+                        />
+                      ) : (
+                        <span
+                          key={event.id}
+                          title={`${event.dateLabel} – ${event.title || eventTypeInfo[event.type].label}`}
+                          className="absolute flex size-[22px] items-center justify-center rounded-full border-[1.5px] bg-kr-card"
+                          style={{
+                            left: x(event.year) - 11,
+                            top: top - 1,
+                            borderColor: colour,
+                            color: colour,
+                          }}
+                        >
+                          <Icon name={eventTypeInfo[event.type].icon} className="size-3" />
+                        </span>
+                      ),
+                    )}
                   </div>
                 )
               })}
@@ -294,6 +375,21 @@ export const TimelineView = () => {
         </div>
       </Card>
 
+      {/* Phones: the decades as a strip under the top bar, in place of the side card. */}
+      <nav
+        aria-label="Prejsť na obdobie"
+        className="sticky top-[57px] z-30 -mx-4 -mb-3 flex gap-1.5 overflow-x-auto bg-kr-paper/95 px-4 py-2 backdrop-blur-sm sm:-mx-8 sm:px-8 md:hidden"
+      >
+        {[...decades.keys()].map((decade) => (
+          <a
+            key={decade}
+            href={`#d${decade}`}
+            className="flex min-h-9 shrink-0 items-center rounded-full border border-kr-line bg-kr-card px-3 text-[13px] font-medium text-kr-body tabular-nums"
+          >
+            {decade}
+          </a>
+        ))}
+      </nav>
       <div className="flex flex-wrap items-start gap-6">
         <section aria-label="Udalosti" className="flex min-w-0 flex-[999_1_640px] flex-col gap-4">
           {[...decades.entries()].map(([decade, list]) => (
@@ -369,7 +465,7 @@ export const TimelineView = () => {
             </div>
           ))}
         </section>
-        <aside className="sticky top-28 flex max-w-[360px] flex-[1_1_280px] flex-col gap-4 max-md:static">
+        <aside className="sticky top-28 flex max-w-[360px] flex-[1_1_280px] flex-col gap-4 max-md:hidden">
           <Card className="p-5">
             <h2 className="mb-3 font-serif text-xl font-semibold text-kr-ink">Prejsť na obdobie</h2>
             <div className="grid grid-cols-3 gap-1.5">

@@ -120,6 +120,18 @@ export const MapView = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [year, playing])
 
+  const togglePerson = (id: string) =>
+    setHidden((currentHidden) => {
+      const next = new Set(currentHidden)
+      if (next.has(id)) {
+        next.delete(id)
+      } else {
+        next.add(id)
+      }
+
+      return next
+    })
+
   const active = (stay: Stay) => stay.start <= year + 0.999 && year < stay.end
   const visible = withStays.filter((entry) => !hidden.has(entry.person.id))
 
@@ -184,13 +196,8 @@ export const MapView = () => {
     (place) => place.lat === null,
   ).length
 
-  return (
-    <div className="mx-auto flex max-w-[1376px] flex-col gap-4 px-4 pt-6 pb-10 sm:px-8">
-      <PageTitle
-        title="Kde sme žili"
-        sub="Posuňte rok alebo stlačte Prehrať – mapa ukáže, kto kde býval, študoval a pracoval."
-        actions={
-          <div role="group" aria-label="Vrstvy" className="flex flex-wrap gap-1.5">
+  const layerChips = (
+          <div role="group" aria-label="Vrstvy" className="flex gap-1.5 max-md:w-max md:flex-wrap">
             {layerTypes.map((layer) => (
               <button
                 key={layer}
@@ -232,12 +239,25 @@ export const MapView = () => {
               Trasy presunov
             </button>
           </div>
+  )
+
+  return (
+    <div className="mx-auto flex max-w-[1376px] flex-col gap-3 px-4 pt-4 pb-10 sm:px-8 md:gap-4 md:pt-6">
+      <PageTitle
+        title="Kde sme žili"
+        sub={
+          <span className="max-md:hidden">
+            Posuňte rok alebo stlačte Prehrať – mapa ukáže, kto kde býval, študoval a pracoval.
+          </span>
         }
+        actions={<div className="max-md:hidden">{layerChips}</div>}
       />
+      {/* Phones: the layers as one strip that scrolls sideways. */}
+      <div className="-mx-4 overflow-x-auto px-4 sm:-mx-8 sm:px-8 md:hidden">{layerChips}</div>
       <div className="flex flex-wrap items-stretch gap-5">
         <aside
           aria-label="Osoby na mape"
-          className="flex max-w-[300px] min-w-0 flex-[1_1_240px] flex-col gap-1 rounded-[20px] border border-kr-line bg-kr-card p-4"
+          className="flex max-w-[300px] min-w-0 flex-[1_1_240px] flex-col gap-1 rounded-[20px] border border-kr-line bg-kr-card p-4 max-md:hidden"
         >
           <div className="mx-1 mb-2 flex items-center">
             <span className="font-serif text-lg font-semibold text-kr-ink">Osoby</span>
@@ -260,18 +280,7 @@ export const MapView = () => {
                 key={entry.person.id}
                 type="button"
                 aria-pressed={!off}
-                onClick={() =>
-                  setHidden((currentHidden) => {
-                    const next = new Set(currentHidden)
-                    if (next.has(entry.person.id)) {
-                      next.delete(entry.person.id)
-                    } else {
-                      next.add(entry.person.id)
-                    }
-
-                    return next
-                  })
-                }
+                onClick={() => togglePerson(entry.person.id)}
                 className={`flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left ${off ? 'opacity-45' : 'bg-kr-paper'}`}
               >
                 <span
@@ -303,7 +312,7 @@ export const MapView = () => {
           aria-label="Mapa"
           className="flex min-w-0 flex-[999_1_560px] flex-col overflow-hidden"
         >
-          <div className="relative h-[min(62vh,560px)] bg-[#e8eef0]">
+          <div className="relative h-[52dvh] bg-[#e8eef0] md:h-[min(62vh,560px)]">
             <MapCanvas
               label="Mapa bydlísk rodiny"
               points={points}
@@ -312,23 +321,24 @@ export const MapView = () => {
               onPointClick={setSelectedPlace}
             />
           </div>
-          <div className="flex flex-wrap items-center gap-4 border-t border-kr-line px-5 py-4">
+          {/* Phones: play, year and slider in one row, right under the map. */}
+          <div className="flex items-center gap-3 border-t border-kr-line p-3 md:flex-wrap md:gap-4 md:px-5 md:py-4">
             <button
               type="button"
               aria-label={playing ? 'Pozastaviť' : 'Prehrať'}
               onClick={() => setPlaying((on) => !on)}
-              className="flex size-[52px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-kr-accent text-white hover:bg-kr-accent-700"
+              className="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-kr-accent text-white hover:bg-kr-accent-700 md:size-[52px]"
             >
               <Icon name={playing ? 'pause' : 'play'} className="size-5" />
             </button>
             <output
               htmlFor="map-year"
-              className="w-[104px] font-serif text-[40px]/none font-semibold text-kr-ink tabular-nums"
+              className="w-[76px] shrink-0 font-serif text-[30px]/none font-semibold text-kr-ink tabular-nums md:w-[104px] md:text-[40px]/none"
             >
               {year}
             </output>
-            <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-1.5">
-              <label htmlFor="map-year" className="text-xs text-kr-muted">
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:flex-[1_1_320px]">
+              <label htmlFor="map-year" className="text-xs text-kr-muted max-md:sr-only">
                 Rok na mape
               </label>
               <input
@@ -350,17 +360,19 @@ export const MapView = () => {
                 <span>{thisYear}</span>
               </div>
             </div>
-            <Segmented
-              size="sm"
-              label="Rýchlosť"
-              value={speed}
-              onChange={setSpeed}
-              options={[
-                { value: '1', label: '1×' },
-                { value: '4', label: '4×' },
-              ]}
-            />
-            <div className="flex gap-1">
+            <div className="max-md:hidden">
+              <Segmented
+                size="sm"
+                label="Rýchlosť"
+                value={speed}
+                onChange={setSpeed}
+                options={[
+                  { value: '1', label: '1×' },
+                  { value: '4', label: '4×' },
+                ]}
+              />
+            </div>
+            <div className="flex gap-1 max-md:hidden">
               <IconBtn
                 icon="back"
                 label="O rok späť"
@@ -374,6 +386,37 @@ export const MapView = () => {
             </div>
           </div>
         </Card>
+
+        {/* Phones: who is on the map, as chips under it (tap to hide or show). */}
+        {withStays.length > 0 ? (
+          <div className="-mx-4 -my-1.5 w-[calc(100%+2rem)] overflow-x-auto px-4 sm:-mx-8 sm:w-[calc(100%+4rem)] sm:px-8 md:hidden">
+            <div role="group" aria-label="Osoby na mape" className="flex w-max gap-1.5">
+              {current.map((entry) => {
+                const off = hidden.has(entry.person.id)
+
+                return (
+                  <button
+                    key={entry.person.id}
+                    type="button"
+                    aria-pressed={!off}
+                    onClick={() => togglePerson(entry.person.id)}
+                    className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-3 text-[13px] font-medium ${
+                      off
+                        ? 'border-dashed border-kr-edge bg-transparent text-kr-muted'
+                        : 'border-kr-line bg-kr-card text-kr-ink'
+                    }`}
+                  >
+                    <span
+                      className={`size-3 shrink-0 rounded-full ${off ? 'opacity-40' : ''}`}
+                      style={{ background: entry.colour }}
+                    />
+                    {entry.person.shortName}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ) : null}
 
         <aside
           aria-label="Miesta v danom roku"

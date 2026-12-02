@@ -17,6 +17,7 @@ import {
 } from '@/app/rodina/_components/fields'
 import { nameOrText, PersonAvatar } from '@/app/rodina/_components/people'
 import { QuestionEditor } from '@/app/rodina/_components/questions'
+import { TalkTabs } from '@/app/rodina/_components/TalkTabs'
 import {
   Avatar,
   Btn,
@@ -232,7 +233,8 @@ export const InterviewList = () => {
   }, [family])
 
   return (
-    <div className="mx-auto flex max-w-[1100px] flex-col gap-6 px-4 pt-6 pb-12 sm:px-8">
+    <div className="mx-auto flex max-w-[1100px] flex-col gap-6 px-4 pt-4 pb-12 sm:px-8 md:pt-6">
+      <TalkTabs current="rozhovory" />
       <PageTitle
         title="Rozhovory"
         sub="Každý rozhovor je zdroj – čo v ňom zapíšete, nesie meno rozprávača a dátum."

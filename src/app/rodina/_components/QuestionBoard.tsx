@@ -5,6 +5,7 @@ import { useState } from 'react'
 
 import { PersonAvatar, personHref } from '@/app/rodina/_components/people'
 import { QuestionCard, QuestionEditor } from '@/app/rodina/_components/questions'
+import { TalkTabs } from '@/app/rodina/_components/TalkTabs'
 import { Btn, BtnLink, Card, Empty, Icon, PageTitle, Segmented } from '@/app/rodina/_components/ui'
 import { useFamily, useFamilyContext } from '@/app/rodina/_lib/FamilyContext'
 import { gapsOf, type Question } from '@/lib/rodina/graph'
@@ -36,7 +37,8 @@ export const QuestionBoard = () => {
     .slice(0, 12)
 
   return (
-    <div className="mx-auto flex max-w-[1376px] flex-col gap-5 px-4 pt-6 pb-12 sm:px-8">
+    <div className="mx-auto flex max-w-[1376px] flex-col gap-5 px-4 pt-4 pb-12 sm:px-8 md:pt-6">
+      <TalkTabs current="otazky" />
       <PageTitle
         title="Čo ešte nevieme"
         sub={`${open.length} otvorených otázok · zoradené podľa toho, kto môže poznať odpoveď`}
