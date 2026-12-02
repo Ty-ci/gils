@@ -296,29 +296,37 @@ export const TreeView = () => {
     drag.current = null
   }
 
+  // The wheel listener is attached once, so it reads the live zoom from a ref.
+  const zoomRef = useRef(zoom)
+  zoomRef.current = zoom
+
   useEffect(() => {
     const box = viewport.current
     if (!box) {
       return undefined
     }
+    // The wheel zooms around the cursor. Line-based deltas (Firefox) are scaled to pixels;
+    // pinch gestures arrive as Ctrl + wheel with small deltas, so they get a stronger factor.
     const onWheel = (event: WheelEvent) => {
       event.preventDefault()
-      if (event.ctrlKey || event.metaKey) {
-        setZoom((current) => {
-          const next = Math.min(1.6, Math.max(0.35, current * (event.deltaY < 0 ? 1.08 : 0.92)))
-          const rect = box.getBoundingClientRect()
-          const px = event.clientX - rect.left
-          const py = event.clientY - rect.top
-          setOffset((o) => ({
-            x: px - ((px - o.x) / current) * next,
-            y: py - ((py - o.y) / current) * next,
-          }))
-
-          return next
-        })
-      } else {
-        setOffset((o) => ({ x: o.x - event.deltaX, y: o.y - event.deltaY }))
+      const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY
+      const current = zoomRef.current
+      const next = Math.min(
+        1.6,
+        Math.max(0.35, current * Math.exp(-delta * (event.ctrlKey ? 0.01 : 0.0015))),
+      )
+      if (next === current) {
+        return
       }
+      const rect = box.getBoundingClientRect()
+      const px = event.clientX - rect.left
+      const py = event.clientY - rect.top
+      zoomRef.current = next
+      setZoom(next)
+      setOffset((o) => ({
+        x: px - ((px - o.x) / current) * next,
+        y: py - ((py - o.y) / current) * next,
+      }))
     }
     box.addEventListener('wheel', onWheel, { passive: false })
 
@@ -406,7 +414,7 @@ export const TreeView = () => {
             />
           </div>
         </div>
-        {/* The tree canvas: drag to pan, Ctrl + wheel to zoom, arrows to walk. */}
+        {/* The tree canvas: drag to pan, wheel to zoom, arrows to walk. */}
         {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
         <div
           ref={viewport}
@@ -414,7 +422,7 @@ export const TreeView = () => {
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onKeyDown={onKeyDown}
-          className="relative h-[min(72vh,760px)] cursor-grab touch-none overflow-hidden bg-kr-paper bg-[radial-gradient(#e3d9c8_1px,transparent_1px)] bg-size-[22px_22px] active:cursor-grabbing"
+          className="relative h-[min(72vh,760px)] cursor-grab touch-none overflow-hidden select-none bg-kr-paper bg-[radial-gradient(#e3d9c8_1px,transparent_1px)] bg-size-[22px_22px] active:cursor-grabbing"
         >
           <div
             className="absolute top-0 left-0 origin-top-left"
@@ -529,7 +537,7 @@ export const TreeView = () => {
           </span>
           <span>~ približný dátum</span>
           <span className="ml-auto max-md:hidden">
-            Ťahaním posúvate · Ctrl + koliesko priblíži · šípky prechádzajú medzi príbuznými
+            Ťahaním posúvate · kolieskom približujete · šípky prechádzajú medzi príbuznými
           </span>
         </div>
       </section>
