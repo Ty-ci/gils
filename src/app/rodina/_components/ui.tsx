@@ -555,11 +555,14 @@ export const Drawer = ({
   children,
   footer,
   wide = false,
+  side = 'right',
   draft,
 }: DialogProps & {
   eyebrow?: string
   footer?: ReactNode
   wide?: boolean
+  /** The edge it slides from on wide screens; phones always get the full sheet. */
+  side?: 'left' | 'right'
 }) => {
   const { isTop } = useBackToClose(isOpen, onClose)
 
@@ -572,7 +575,7 @@ export const Drawer = ({
         }
       }}
       isDismissable
-      className="fixed inset-0 z-60 flex justify-end bg-kr-ink/30"
+      className={`fixed inset-0 z-60 flex justify-end bg-kr-ink/30 ${side === 'left' ? 'md:justify-start' : ''}`}
     >
       <Modal
         className={`flex size-full flex-col bg-kr-card shadow-kr outline-none ${wide ? 'max-w-[760px]' : 'max-w-[560px]'}`}

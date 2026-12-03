@@ -447,6 +447,7 @@ export const PersonEditor = ({
       isOpen
       onClose={close}
       draft={draft}
+      side="left"
       eyebrow={person ? 'Upraviť osobu' : 'Nová osoba'}
       title={[row.givenName, row.surname].filter(Boolean).join(' ') || 'Nová osoba'}
       footer={

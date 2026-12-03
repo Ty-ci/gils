@@ -4,6 +4,7 @@
 // with `applyChanges`, the server plans sheet writes from them and the demo
 // store applies them in memory.
 
+import { spaceDottedDates } from '@/lib/rodina/fuzzyDate'
 import {
   blankRow,
   columnsOf,
@@ -31,12 +32,23 @@ export type HistoryDirection = 'undo' | 'redo'
 
 const MAX_VALUE = 20_000
 
+/** Columns holding a date as typed by hand (not the ISO `from` / `to` of events). */
+const HAND_TYPED_DATES = new Set(['date', 'dateText'])
+
+/**
+ * A cell as the site keeps it: hand-typed dates in any of `1.12.2000`,
+ * `01.12.2000`, `1. 12. 2000` get Slovak spacing (`1. 12. 2000`). Applied on
+ * save and on read, so dates typed straight into the sheet read the same.
+ */
+export const cleanCell = (key: string, value: string): string =>
+  HAND_TYPED_DATES.has(key) ? spaceDottedDates(value) : value
+
 /** Only the schema's own columns, every value a trimmed string - as the sheet will hold it. */
 export const cleanRow = <T extends TabName>(tab: T, values: Record<string, string>): Row<T> => {
   const picked: Record<string, string> = {}
   columnsOf(tab).forEach(([key]) => {
     const value = values[key]
-    picked[key] = typeof value === 'string' ? value.slice(0, MAX_VALUE) : ''
+    picked[key] = cleanCell(key, typeof value === 'string' ? value.slice(0, MAX_VALUE) : '')
   })
 
   return blankRow(tab, picked as Partial<Row<T>>)

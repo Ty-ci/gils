@@ -28,7 +28,7 @@ import {
   updateRanges,
 } from '@/lib/google-sheets/client'
 import { spreadsheetId } from '@/lib/google-sheets/spreadsheet'
-import { applyChanges, type Change, cleanRow } from '@/lib/rodina/changes'
+import { applyChanges, type Change, cleanCell, cleanRow } from '@/lib/rodina/changes'
 import {
   blankRow,
   columnsOf,
@@ -88,7 +88,7 @@ const parseTab = <T extends TabName>(tab: T, rows: string[][]): Row<T>[] => {
     .map((values) => {
       const row = blankRow(tab)
       indexes.forEach(([key, index]) => {
-        row[key] = index === -1 ? '' : cell(values, index)
+        row[key] = index === -1 ? '' : cleanCell(key, cell(values, index))
       })
 
       return row

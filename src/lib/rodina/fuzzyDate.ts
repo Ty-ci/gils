@@ -107,6 +107,14 @@ export const parsePartial = (text: string): string | null => {
 }
 
 /**
+ * Dates typed as `14.03.1924` (or with stray spaces, `14 .3 .1924`) written
+ * the Slovak way, `14. 03. 1924`, wherever they appear in the text: the
+ * digits are kept as typed, only the spacing changes.
+ */
+export const spaceDottedDates = (text: string): string =>
+  text.replaceAll(/(?<!\d)(\d{1,2})\s*\.\s*(\d{1,2})\s*\.\s*(\d{4})(?!\d)/g, '$1. $2. $3')
+
+/**
  * A whole date as someone says it: „~1924“, „cca 1924“, „1938 – 1942“,
  * „pred 1950“, „po 1950“, „50. roky“, „1950s“, „?“. `null` when unreadable.
  */
