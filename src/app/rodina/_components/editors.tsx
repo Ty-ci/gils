@@ -70,6 +70,29 @@ const placeChanges = (choice: PlaceChoice): Change[] =>
 const sourceChanges = (choice: SourceChoice): Change[] =>
   choice.created ? [{ op: 'upsert', tab: 'zdroje', row: choice.created }] : []
 
+type Sex = 'm' | 'z' | ''
+const toSex = (value: string): Sex => {
+  const first = plain(value).slice(0, 1)
+
+  return first === 'm' || first === 'z' ? first : ''
+}
+
+/** Muž / žena as two toggle buttons; pressing the chosen one again leaves it unknown. */
+const SexToggle = ({ value, onChange }: { value: Sex; onChange: (value: Sex) => void }) => (
+  <div className="flex min-w-0 flex-col gap-1.5 text-[13px] font-medium text-kr-body">
+    <span aria-hidden="true">Pohlavie</span>
+    <Segmented
+      label="Pohlavie"
+      value={value}
+      onChange={(next) => onChange(next === value ? '' : next)}
+      options={[
+        { value: 'm', label: 'Muž' },
+        { value: 'z', label: 'Žena' },
+      ]}
+    />
+  </div>
+)
+
 const dateOf = (row: EventRow | undefined): FuzzyDate => ({
   from: row?.from ?? '',
   to: row?.to ?? '',
@@ -469,15 +492,9 @@ export const PersonEditor = ({
           />
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <Select
-            label="Pohlavie"
-            value={plain(row.sex).slice(0, 1)}
+          <SexToggle
+            value={toSex(row.sex)}
             onChange={(sex) => set({ sex: sex === 'm' ? 'm' : sex === 'z' ? 'ž' : '' })}
-            options={[
-              { value: '', label: '—' },
-              { value: 'm', label: 'muž' },
-              { value: 'z', label: 'žena' },
-            ]}
           />
           <TextInput
             label="Vetva rodiny"
@@ -717,16 +734,7 @@ export const AddRelativeDialog = ({
           <div className="grid grid-cols-2 gap-3">
             <TextInput label="Krstné meno" value={given} onChange={setGiven} />
             <TextInput label="Priezvisko" value={surname} onChange={setSurname} />
-            <Select
-              label="Pohlavie"
-              value={sex}
-              onChange={(value) => setSex(value as 'm' | 'z' | '')}
-              options={[
-                { value: '', label: '—' },
-                { value: 'm', label: 'muž' },
-                { value: 'z', label: 'žena' },
-              ]}
-            />
+            <SexToggle value={sex} onChange={setSex} />
             <TextInput
               label="Rok narodenia"
               value={born}

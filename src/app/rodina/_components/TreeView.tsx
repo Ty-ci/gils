@@ -47,6 +47,7 @@ import {
   type TreeMode,
   treeModeLabels,
   treeModes,
+  type TreeNode,
 } from '@/lib/rodina/treeLayout'
 
 const FOCUS_KEY = 'rodina:focus'
@@ -264,6 +265,123 @@ const PersonPeek = ({
   )
 }
 
+/** A copy of the set with `id` added, or taken out if it was there. */
+const toggled = (set: ReadonlySet<string>, id: string) => {
+  const next = new Set(set)
+  if (!next.delete(id)) {
+    next.add(id)
+  }
+
+  return next
+}
+
+const LINE = '#bfb29c'
+const LINE_ON = '#2e4a6b'
+
+/**
+ * The tree's lines. Those of the active person (hovered, else selected) are
+ * drawn last, on top, in the accent colour; the rest fade back.
+ */
+const TreeLines = ({
+  layout,
+  hovered,
+  selected,
+}: {
+  layout: ReturnType<typeof layoutTree>
+  hovered: string
+  selected: string
+}) => {
+  const active = hovered || selected
+  const tone = (on: boolean) => ({ color: on ? LINE_ON : LINE, opacity: active && !on ? 0.5 : 1 })
+
+  return (
+    <svg
+      aria-hidden="true"
+      width={layout.width}
+      height={layout.height}
+      className="absolute inset-0"
+    >
+      {[false, true].map((on) =>
+        layout.lines
+          .filter((line) => line.people.includes(active) === on)
+          .map((line) => (
+            <path
+              key={line.key}
+              d={line.d}
+              fill="none"
+              stroke={tone(on).color}
+              strokeWidth={on ? 2.5 : 2}
+              strokeOpacity={tone(on).opacity}
+              strokeDasharray={line.dashed ? '6 5' : undefined}
+              className="transition-[stroke,stroke-opacity] duration-150"
+            />
+          )),
+      )}
+      {layout.joints.map((joint) => {
+        const on = joint.people.includes(active)
+
+        return (
+          <circle
+            key={joint.key}
+            cx={joint.x}
+            cy={joint.y}
+            r={4}
+            fill={tone(on).color}
+            fillOpacity={tone(on).opacity}
+          />
+        )
+      })}
+    </svg>
+  )
+}
+
+/**
+ * „Celá rodina“: a badge on a card whose relatives are left out (a partner's
+ * parents and siblings) unfolds them; on an unfolded one it folds them back.
+ */
+const ExpandBadges = ({
+  mode,
+  nodes,
+  expanded,
+  onToggle,
+}: {
+  mode: TreeMode
+  nodes: TreeNode[]
+  expanded: ReadonlySet<string>
+  onToggle: (id: string) => void
+}) => {
+  const family = useFamily()
+  if (mode !== 'vsetci') {
+    return null
+  }
+
+  return nodes.map((node) => {
+    const open = expanded.has(node.id)
+    if (!open && node.hidden === 0) {
+      return null
+    }
+    const name = family.people.get(node.id)?.name ?? ''
+
+    return (
+      <button
+        key={`more-${node.id}`}
+        type="button"
+        onClick={() => onToggle(node.id)}
+        aria-label={
+          open
+            ? `Skryť rodinu osoby ${name}`
+            : `Zobraziť ďalších príbuzných osoby ${name} (${node.hidden})`
+        }
+        title={open ? 'Skryť jeho/jej rodinu' : 'Zobraziť jeho/jej rodinu'}
+        style={{ left: node.x + CARD_W - 22, top: node.y - 11 }}
+        className="absolute inline-flex h-[22px] min-w-[30px] cursor-pointer items-center justify-center rounded-full border border-kr-edge bg-kr-card px-1.5 text-[11px] font-semibold text-kr-accent tabular-nums hover:bg-kr-accent-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kr-accent"
+      >
+        {open ? '−' : `+${node.hidden}`}
+      </button>
+    )
+  })
+}
+
 /** One finger pans, two pinch to zoom; a short tap still reaches the card under it. */
 type Gesture = {
   pointers: Map<number, { x: number; y: number }>
@@ -284,8 +402,14 @@ export const TreeView = () => {
   const [offset, setOffset] = useState({ x: 0, y: 0 })
   const [adding, setAdding] = useState<RelativeKind | null>(null)
   const [creating, setCreating] = useState(false)
+  /** People in „Celá rodina“ whose own family (parents, siblings) is unfolded. */
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
+  /** The person under the mouse: their lines are highlighted in place of the selected one's. */
+  const [hovered, setHovered] = useState('')
   const viewport = useRef<HTMLDivElement>(null)
   const drag = useRef<Gesture>({ pointers: new Map(), start: null, pinch: null, moved: false })
+  /** After expanding or collapsing, the person clicked stays where it was on screen. */
+  const anchor = useRef<{ id: string; x: number; y: number } | null>(null)
 
   // Pick a root once the family is here: the URL, the last one seen, or the most connected person.
   useEffect(() => {
@@ -304,8 +428,8 @@ export const TreeView = () => {
   }, [family, root])
 
   const layout = useMemo(
-    () => layoutTree(family, root, mode, mode === 'vsetci' ? 99 : 4),
-    [family, root, mode],
+    () => layoutTree(family, root, mode, 4, expanded),
+    [family, root, mode, expanded],
   )
 
   const centerOn = (id: string, nextZoom = zoom) => {
@@ -322,6 +446,14 @@ export const TreeView = () => {
 
   // Re-centre when the root or the view changes.
   useEffect(() => {
+    const kept = anchor.current
+    anchor.current = null
+    const node = kept && layout.nodes.find((item) => item.id === kept.id)
+    if (kept && node) {
+      setOffset({ x: kept.x - node.x * zoom, y: kept.y - node.y * zoom })
+
+      return
+    }
     centerOn(root)
     try {
       if (root) {
@@ -331,16 +463,26 @@ export const TreeView = () => {
       // ignore
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [root, mode, layout.nodes.length])
+  }, [root, mode, expanded, layout.nodes.length])
 
   const changeMode = (value: TreeMode) => {
     setMode(value)
     router.replace(`/rodina?osoba=${encodeURIComponent(root)}&pohlad=${value}`, { scroll: false })
   }
 
+  /** Unfolds (or folds back) a person's own family, keeping them in place on screen. */
+  const toggleExpanded = (id: string) => {
+    const node = layout.nodes.find((item) => item.id === id)
+    if (node) {
+      anchor.current = { id, x: offset.x + node.x * zoom, y: offset.y + node.y * zoom }
+    }
+    setExpanded((current) => toggled(current, id))
+  }
+
   const reroot = (id: string) => {
     setRoot(id)
     setSelected(id)
+    setExpanded(new Set())
     router.replace(`/rodina?osoba=${encodeURIComponent(id)}&pohlad=${mode}`, { scroll: false })
   }
 
@@ -627,23 +769,7 @@ export const TreeView = () => {
               transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`,
             }}
           >
-            <svg
-              aria-hidden="true"
-              width={layout.width}
-              height={layout.height}
-              className="absolute inset-0"
-            >
-              {layout.lines.map((line) => (
-                <path
-                  key={line.key}
-                  d={line.d}
-                  fill="none"
-                  stroke="#bfb29c"
-                  strokeWidth={2}
-                  strokeDasharray={line.dashed ? '6 5' : undefined}
-                />
-              ))}
-            </svg>
+            <TreeLines layout={layout} hovered={hovered} selected={selected} />
             {layout.nodes.map((node) => {
               const person = family.people.get(node.id)
               if (!person) {
@@ -662,6 +788,8 @@ export const TreeView = () => {
                   aria-label={`${person.name}, ${person.lifespan}`}
                   aria-pressed={isSelected}
                   onClick={() => setSelected(node.id)}
+                  onPointerEnter={(event) => event.pointerType === 'mouse' && setHovered(node.id)}
+                  onPointerLeave={() => setHovered('')}
                   onDoubleClick={() => router.push(personHref(node.id))}
                   style={{ left: node.x, top: node.y, width: CARD_W, height: CARD_H }}
                   className={`absolute flex cursor-pointer items-center gap-2.5 rounded-[14px] bg-kr-card px-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kr-accent ${
@@ -695,6 +823,12 @@ export const TreeView = () => {
                 </button>
               )
             })}
+            <ExpandBadges
+              mode={mode}
+              nodes={layout.nodes}
+              expanded={expanded}
+              onToggle={toggleExpanded}
+            />
             {editing && selectedNode ? (
               <div
                 role="group"
@@ -755,6 +889,14 @@ export const TreeView = () => {
             neisté údaje
           </span>
           <span>~ približný dátum</span>
+          {mode === 'vsetci' ? (
+            <span className="flex items-center gap-1.5">
+              <span className="inline-flex h-4 items-center rounded-full border border-kr-edge px-1 text-[10px] font-semibold text-kr-accent">
+                +2
+              </span>
+              rozbalí rodinu partnera
+            </span>
+          ) : null}
           <span className="ml-auto max-md:hidden">
             Ťahaním posúvate · kolieskom približujete · šípky prechádzajú medzi príbuznými
           </span>
