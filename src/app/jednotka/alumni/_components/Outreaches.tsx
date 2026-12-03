@@ -339,7 +339,7 @@ export const OutreachDetail = ({ id }: { id: string }) => {
       ) : null}
 
       {editing ? (
-        <div className="fixed inset-x-0 bottom-16 z-40 bg-(--al-ink) px-3.5 py-3 md:static md:bg-transparent md:p-0">
+        <div className="fixed inset-x-0 bottom-[calc(4rem+var(--phone-bottom))] z-40 bg-(--al-ink) px-3.5 py-3 md:static md:bg-transparent md:p-0">
           <button
             type="button"
             className="al-display flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-0 bg-(--al-nav-accent) text-base font-bold text-(--al-ink) md:w-auto md:px-6"

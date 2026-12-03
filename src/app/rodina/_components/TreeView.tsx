@@ -757,8 +757,8 @@ export const TreeView = () => {
           className={`relative cursor-grab touch-none overflow-clip bg-kr-paper bg-[radial-gradient(#e3d9c8_1px,transparent_1px)] bg-size-[22px_22px] select-none active:cursor-grabbing md:h-[min(72vh,760px)] ${
             // Phones: everything between the top bar + this toolbar and the tab bar (+ edit strip).
             editing
-              ? 'h-[calc(100dvh-250px-env(safe-area-inset-bottom))]'
-              : 'h-[calc(100dvh-186px-env(safe-area-inset-bottom))]'
+              ? 'h-[calc(100dvh-250px-var(--phone-bottom))]'
+              : 'h-[calc(100dvh-186px-var(--phone-bottom))]'
           }`}
         >
           <div

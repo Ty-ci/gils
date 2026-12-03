@@ -1,3 +1,4 @@
+import '@/app/badge-lane.css'
 import './alumni.css'
 
 import type { Metadata } from 'next'
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 // Rendered inside the root layout's AccessGate, so only for browsers holding
 // the `alumni-view` password; the data itself is checked again on the server.
 const AlumniLayout = ({ children }: { children: ReactNode }) => (
-  <div className={`al-root ${fontVariables} pb-20 md:pb-0`}>
+  <div className={`al-root ${fontVariables} pb-[calc(5rem+var(--phone-bottom))] md:pb-0`}>
     <AlumniProvider>
       <AlumniHeader />
       <AlumniGate>{children}</AlumniGate>

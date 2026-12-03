@@ -313,7 +313,7 @@ export const AlumniProvider = ({ children }: { children: ReactNode }) => {
       </ModalOverlay>
       <div
         role={toast?.tone === 'error' ? 'alert' : 'status'}
-        className={`fixed bottom-24 left-1/2 z-80 max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-lg px-4 py-2.5 text-sm text-(--al-paper) shadow-[3px_3px_0_#00000033] transition-opacity duration-200 md:bottom-6 ${
+        className={`fixed bottom-[calc(6rem+var(--phone-bottom))] left-1/2 z-80 max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-lg px-4 py-2.5 text-sm text-(--al-paper) shadow-[3px_3px_0_#00000033] transition-opacity duration-200 md:bottom-6 ${
           toast?.tone === 'error' ? 'bg-(--al-orange-ink)' : 'bg-(--al-ink)'
         } ${toast ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
       >

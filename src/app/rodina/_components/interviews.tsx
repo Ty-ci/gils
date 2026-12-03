@@ -38,6 +38,7 @@ import {
 } from '@/app/rodina/_components/ui'
 import { navigatingAway } from '@/app/rodina/_lib/backToClose'
 import { useFamily, useFamilyContext } from '@/app/rodina/_lib/FamilyContext'
+import { useFeedback } from '@/app/rodina/_lib/feedback'
 import useDraft, { type Restore, useGuardedClose } from '@/app/rodina/_lib/useDraft'
 import type { Change } from '@/app/rodina/actions'
 import { formatFuzzy, type FuzzyDate, parseHuman } from '@/lib/rodina/fuzzyDate'
@@ -615,6 +616,8 @@ const prompts = [
 export const InterviewSession = ({ id }: { id: string }) => {
   const family = useFamily()
   const { editing, save } = useFamilyContext()
+  const { confirm } = useFeedback()
+  const router = useRouter()
   const interview = family.interviews.find((item) => item.id === id)
   const [type, setType] = useState('fakt')
   const [text, setText] = useState('')
@@ -702,6 +705,39 @@ export const InterviewSession = ({ id }: { id: string }) => {
       [{ op: 'upsert', tab: 'rozhovory', row: { ...interview.row, status } }],
       `Rozhovor – ${narratorName}: ${status}`,
     )
+
+  /**
+   * The interview goes with all its entries. What was already confirmed into
+   * the chronicle stays; so does its source when an event or relation cites
+   * it, and the recording (a medium of its own).
+   */
+  const remove = async () => {
+    const written = entries.filter((entry) => statusOf(entry.row) === 'done').length
+    const kept = written
+      ? ` Čo už je zapísané v kronike (${written}), ostane.`
+      : ''
+    if (
+      !(await confirm(
+        `Zmazať rozhovor s ${narratorName} aj so všetkými záznamami (${entries.length})?${kept}${recordingMedia ? ' Nahrávka ostane v médiách.' : ''}`,
+        { confirmLabel: 'Zmazať', danger: true },
+      ))
+    ) {
+      return
+    }
+    const sourceId = interview.row.source
+    const sourceCited =
+      family.events.some((event) => event.row.source === sourceId) ||
+      family.relations.some((relation) => relation.source === sourceId)
+    const changes: Change[] = [
+      { op: 'delete', tab: 'rozhovory', id: interview.id },
+      ...entries.map((entry): Change => ({ op: 'delete', tab: 'zaznamy', id: entry.id })),
+      ...(sourceId && family.sources.has(sourceId) && !sourceCited
+        ? [{ op: 'delete' as const, tab: 'zdroje' as const, id: sourceId }]
+        : []),
+    ]
+    router.replace('/rodina/rozhovory')
+    void save(changes, `Rozhovor – ${narratorName} zmazaný`)
+  }
 
   const attachRecording = async () => {
     if (!recording.trim()) {
@@ -791,6 +827,16 @@ export const InterviewSession = ({ id }: { id: string }) => {
             !plain(interview.row.status).startsWith('hotov') ? (
               <Btn icon="check" onClick={() => void setStatus('hotový')}>
                 Označiť ako hotový
+              </Btn>
+            ) : null}
+            {editing ? (
+              <Btn
+                variant="dark"
+                icon="trash"
+                className="border-kr-muted"
+                onClick={() => void remove()}
+              >
+                Zmazať
               </Btn>
             ) : null}
           </div>

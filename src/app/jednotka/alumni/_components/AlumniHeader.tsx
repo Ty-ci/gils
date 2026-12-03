@@ -195,7 +195,7 @@ export const AlumniTabBar = () => {
   return (
     <nav
       aria-label="Alumni sekcie"
-      className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 bg-(--al-ink) pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 bg-(--al-ink) pb-(--phone-bottom) md:hidden"
     >
       {sections.map((section) => {
         const active = isActive(pathname, section.href)

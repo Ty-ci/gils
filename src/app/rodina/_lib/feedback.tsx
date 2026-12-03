@@ -126,7 +126,7 @@ const Toast = ({ toast, onDismiss }: { toast: ToastState | null; onDismiss: () =
   return (
     <div
       role={shown?.tone === 'error' ? 'alert' : 'status'}
-      className={`fixed bottom-5 left-1/2 z-80 flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-3 rounded-2xl px-4 py-2.5 text-sm shadow-kr transition-opacity duration-200 ${
+      className={`fixed bottom-[calc(1.25rem+var(--badge-lane))] left-1/2 z-80 flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-3 rounded-2xl px-4 py-2.5 text-sm shadow-kr transition-opacity duration-200 ${
         shown?.tone === 'error' ? 'bg-kr-clay-ink text-white' : 'bg-kr-ink text-kr-card'
       } ${toast ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
     >

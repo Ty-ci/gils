@@ -1,0 +1,26 @@
+/*
+ * What bars fixed to the bottom of a phone keep clear beneath them: the home
+ * indicator, or the Netlify badge's lane, whichever is taller. Used as
+ * `pb-(--phone-bottom)`, `bottom-[calc(…+var(--phone-bottom))]` and so on in
+ * place of `env(safe-area-inset-bottom)`.
+ */
+:root {
+  --badge-lane: 0px;
+  --phone-bottom: max(var(--badge-lane), env(safe-area-inset-bottom, 0px));
+}
+
+/*
+ * Netlify injects a "Powered by Netlify" badge on Free-plan deploys
+ * (https://docs.netlify.com/manage/projects/powered-by-netlify-badge/): a
+ * ~40px pill 18px off the bottom-right corner, painted over everything, which
+ * visitors can't hide. The phone tab bars give it a lane of their own beneath
+ * them. Keyed to the injected tag (there from the first paint) and to the
+ * badge's frame (gone once a visitor hides it, where the plan allows): on a
+ * plan without the badge neither is there, and the lane is 0.
+ */
+:root:has(
+    > body > script[data-nf-variant='public'][data-account-tier='free'],
+    > body > #nl-badge-frame
+  ) {
+  --badge-lane: 64px;
+}

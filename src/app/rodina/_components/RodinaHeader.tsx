@@ -257,7 +257,7 @@ const EditBar = () => {
   const reloadLabel = isReloading ? 'Načítavam…' : 'Načítať znova z tabuľky'
 
   return (
-    <div className="fixed inset-x-2 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 rounded-full border border-[#e3cfa3] bg-kr-ochre-tint shadow-kr md:static md:rounded-none md:border-x-0 md:border-t-0 md:shadow-none">
+    <div className="fixed inset-x-2 bottom-[calc(72px+var(--phone-bottom))] z-40 rounded-full border border-[#e3cfa3] bg-kr-ochre-tint shadow-kr md:static md:rounded-none md:border-x-0 md:border-t-0 md:shadow-none">
       <div className="mx-auto flex max-w-[1376px] items-center gap-1.5 px-2 py-1.5 text-sm text-kr-ochre-ink md:flex-wrap md:gap-x-4 md:gap-y-2 md:px-8 md:py-2">
         <Icon name="unlock" className="size-4 max-md:hidden" />
         <span className="min-w-0 flex-[1_1_320px] max-md:hidden">
@@ -420,7 +420,7 @@ const RodinaTabBar = ({ openQuestions }: { openQuestions: number }) => {
   return (
     <nav
       aria-label="Sekcie kroniky"
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-kr-line bg-kr-card pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(42_36_32/0.06)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-kr-line bg-kr-card pb-(--phone-bottom) shadow-[0_-4px_16px_rgb(42_36_32/0.06)] md:hidden"
     >
       {phoneTabs.map((tab) => {
         const active = isPhoneActive(pathname, tab.href)
@@ -465,8 +465,8 @@ export const PhoneBottomSpace = () => {
       aria-hidden="true"
       className={`md:hidden ${
         editing
-          ? 'h-[calc(136px+env(safe-area-inset-bottom))]'
-          : 'h-[calc(72px+env(safe-area-inset-bottom))]'
+          ? 'h-[calc(136px+var(--phone-bottom))]'
+          : 'h-[calc(72px+var(--phone-bottom))]'
       }`}
     />
   )

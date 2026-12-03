@@ -602,7 +602,7 @@ export const Drawer = ({
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
           {footer ? (
-            <div className="flex flex-wrap items-center gap-2.5 border-t border-kr-line bg-kr-paper px-5 py-4 max-md:pb-[max(16px,env(safe-area-inset-bottom))]">
+            <div className="flex flex-wrap items-center gap-2.5 border-t border-kr-line bg-kr-paper px-5 py-4 max-md:pb-[max(16px,var(--phone-bottom))]">
               {footer}
             </div>
           ) : null}
@@ -670,7 +670,7 @@ export const CenterDialog = ({
               />
             </div>
           </div>
-          <div className="min-h-0 overflow-y-auto p-5 max-md:pb-[max(20px,env(safe-area-inset-bottom))] md:overflow-visible">
+          <div className="min-h-0 overflow-y-auto p-5 max-md:pb-[max(20px,var(--phone-bottom))] md:overflow-visible">
             {children}
           </div>
         </Dialog>
