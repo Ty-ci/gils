@@ -20,7 +20,7 @@ const georama = Georama({
 export const metadata: Metadata = {
   title: { default: site.name, template: `%s · ${site.name}` },
   description: site.description,
-  icons: { icon: '/lily.svg' },
+  icons: { icon: '/pigeon.svg' },
   // An internal tool: kept out of search engines (see also `app/robots.ts`).
   robots: { index: false, follow: false },
 }
